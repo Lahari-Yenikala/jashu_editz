@@ -21,6 +21,7 @@ import adminRoutes from './routes/admin.js';
 
 export function createApp() {
   const app = express();
+  app.set('trust proxy', 1);
 
   app.use(
     helmet({
@@ -31,7 +32,7 @@ export function createApp() {
 
   app.use(
     cors({
-      origin: env.clientUrl,
+      origin: process.env.VERCEL ? true : env.clientUrl,
       credentials: true,
     })
   );

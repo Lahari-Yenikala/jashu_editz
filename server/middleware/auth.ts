@@ -67,7 +67,9 @@ export function verifySessionToken(token: string): SessionPayload | null {
 }
 
 export function setAuthCookie(res: Response, token: string): void {
-  const isSecure = env.nodeEnv === 'production' && env.clientUrl.startsWith('https://');
+  const isSecure =
+    env.nodeEnv === 'production' &&
+    (env.clientUrl.startsWith('https://') || Boolean(process.env.VERCEL));
   res.cookie(AUTH_COOKIE_NAME, token, {
     httpOnly: true,
     secure: isSecure,
@@ -78,7 +80,9 @@ export function setAuthCookie(res: Response, token: string): void {
 }
 
 export function clearAuthCookie(res: Response): void {
-  const isSecure = env.nodeEnv === 'production' && env.clientUrl.startsWith('https://');
+  const isSecure =
+    env.nodeEnv === 'production' &&
+    (env.clientUrl.startsWith('https://') || Boolean(process.env.VERCEL));
   res.clearCookie(AUTH_COOKIE_NAME, {
     httpOnly: true,
     secure: isSecure,

@@ -9,9 +9,7 @@ export const env = {
   databaseUrl: process.env.DATABASE_URL || '',
   sessionSecret:
     process.env.SESSION_SECRET ||
-    (process.env.NODE_ENV === 'production'
-      ? ''
-      : 'jashu-editz-dev-session-secret-change-in-production'),
+    'jashu-editz-default-session-secret-set-SESSION_SECRET-in-prod',
   geminiApiKey: process.env.GEMINI_API_KEY || '',
   geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',

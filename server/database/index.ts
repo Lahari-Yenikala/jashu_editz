@@ -3,6 +3,7 @@ import { drizzle as drizzlePglite } from 'drizzle-orm/pglite';
 import { Pool } from 'pg';
 import { PGlite } from '@electric-sql/pglite';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { env } from '../config/env.js';
 import * as schema from './schema.js';
@@ -22,10 +23,13 @@ function createDb(): PgDatabase {
   }
 
   // Local development / test fallback using embedded PostgreSQL (PGlite)
+  const defaultPgDir = process.env.VERCEL
+    ? path.join(os.tmpdir(), 'jashu-pgdata')
+    : path.resolve(process.cwd(), './tmp/pgdata');
   const dataDir =
     process.env.PGLITE_MEMORY === '1'
       ? undefined
-      : path.resolve(process.cwd(), './tmp/pgdata');
+      : defaultPgDir;
   if (dataDir) {
     fs.mkdirSync(dataDir, { recursive: true });
   }

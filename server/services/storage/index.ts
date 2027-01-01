@@ -1,4 +1,5 @@
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import crypto from 'crypto';
 import { env } from '../../config/env.js';
@@ -81,7 +82,9 @@ export function generateStorageKey(folder: 'media' | 'exports' | 'thumbnails', e
   return `${folder}/${id}${safeExt.startsWith('.') ? safeExt : `.${safeExt}`}`;
 }
 
-// Local development adapter; can be swapped with S3/R2 adapter when STORAGE_PROVIDER=s3
+// Local development adapter; uses os.tmpdir() on Vercel serverless
 export const mediaStorage: StorageAdapter = new LocalStorageAdapter(
-  path.resolve(process.cwd(), './tmp/storage')
+  process.env.VERCEL
+    ? path.join(os.tmpdir(), 'jashu-storage')
+    : path.resolve(process.cwd(), './tmp/storage')
 );

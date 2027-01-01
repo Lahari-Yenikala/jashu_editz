@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import multer from 'multer';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { and, desc, eq } from 'drizzle-orm';
 import { db } from '../database/index.js';
@@ -27,7 +28,9 @@ const ALLOWED_EXTENSIONS = new Set([
 const ALLOWED_MIME_PREFIXES = ['video/', 'audio/'];
 
 const upload = multer({
-  dest: path.resolve(process.cwd(), './tmp/uploads'),
+  dest: process.env.VERCEL
+    ? path.join(os.tmpdir(), 'jashu-uploads')
+    : path.resolve(process.cwd(), './tmp/uploads'),
   limits: {
     fileSize: env.maxUploadSizeMb * 1024 * 1024,
   },
