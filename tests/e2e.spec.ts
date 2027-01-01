@@ -58,17 +58,30 @@ test('jashu__editz Royal Green Platform E2E: Login at /, Home, Services, Pricing
   );
   expect(overflowMobile).toBe(false);
 
-  // 6. Private Admin Panel Isolation & /admin/login
+  // 6. Private Admin Panel Isolation & /admin/login -> /admin/dashboard flow
   await page.goto('/admin/dashboard');
   await expect(page).toHaveURL(/\/admin\/login/);
   await expect(page.getByRole('heading', { name: 'Jashwanth Super Admin' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sign In to Admin Panel' })).toBeVisible();
 
   // Ensure no admin link appears on public customer pages
-  await page.goto('/');
+  await page.goto('/login');
+  await expect(page.getByRole('heading', { name: 'Welcome Back' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Admin/i })).toHaveCount(0);
   await page.goto('/home');
   await expect(page.getByRole('link', { name: /Admin/i })).toHaveCount(0);
+
+  // Admin Login via /admin/login redirects to /admin/dashboard
+  await page.goto('/admin/login');
+  await page.getByPlaceholder('Enter admin email').fill('jashwanth@jashueditz.com');
+  await page.getByPlaceholder('Enter admin password').fill('AdminPass123');
+  await page.getByRole('button', { name: 'Sign In to Admin Panel' }).click();
+  await expect(page).toHaveURL(/\/admin\/dashboard/);
+  await expect(page.getByRole('heading', { name: 'Admin Dashboard' })).toBeVisible();
+
+  // Admin visiting /dashboard or /login is never shown Customer Portal
+  await page.goto('/dashboard');
+  await expect(page).toHaveURL(/\/admin\/dashboard/);
 
   // 7. 404 Page
   await page.goto('/non-existent-route-xyz');

@@ -18,12 +18,8 @@ export function AdminLoginPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (initialized && user) {
-      if (user.role === 'admin') {
-        navigate('/admin/dashboard', { replace: true });
-      } else {
-        navigate('/dashboard', { replace: true });
-      }
+    if (initialized && user?.role === 'admin') {
+      navigate('/admin/dashboard', { replace: true });
     }
   }, [initialized, user, navigate]);
 

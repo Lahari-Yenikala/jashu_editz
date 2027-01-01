@@ -22,7 +22,7 @@ export function LoginPage() {
 
   useEffect(() => {
     if (initialized && user) {
-      navigate(user.role === 'admin' ? '/admin' : '/dashboard', { replace: true });
+      navigate(user.role === 'admin' ? '/admin/dashboard' : '/dashboard', { replace: true });
     }
   }, [initialized, user, navigate]);
 
@@ -38,7 +38,7 @@ export function LoginPage() {
         message: `Signed in as ${loggedIn.fullName}`,
         type: 'success',
       });
-      const target = from || (loggedIn.role === 'admin' ? '/admin' : '/dashboard');
+      const target = from || (loggedIn.role === 'admin' ? '/admin/dashboard' : '/dashboard');
       navigate(target, { replace: true });
     } catch (err: any) {
       setError(err.message || 'Login failed');

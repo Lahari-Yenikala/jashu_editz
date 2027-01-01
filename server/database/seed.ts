@@ -75,21 +75,28 @@ export async function seedDatabase() {
 
   // Seed Jashwanth Super Admin user if ADMIN_EMAIL & ADMIN_PASSWORD are provided
   if (env.adminEmail && env.adminPassword) {
+    const adminEmail = env.adminEmail.toLowerCase();
     const existing = await db
       .select()
       .from(users)
-      .where(eq(users.email, env.adminEmail.toLowerCase()));
+      .where(eq(users.email, adminEmail));
+    const passwordHash = await bcrypt.hash(env.adminPassword, 12);
     if (existing.length === 0) {
-      const passwordHash = await bcrypt.hash(env.adminPassword, 12);
       await db.insert(users).values({
         fullName: 'Jashwanth (Super Admin)',
-        email: env.adminEmail.toLowerCase(),
+        email: adminEmail,
         passwordHash,
         role: 'admin',
         emailVerified: true,
         emailVerifiedAt: new Date(),
       });
-      console.log(`[seed] Seeded Super Admin account for ${env.adminEmail}`);
+      console.log(`[seed] Seeded Super Admin account for ${adminEmail}`);
+    } else if (existing[0].role !== 'admin') {
+      await db
+        .update(users)
+        .set({ role: 'admin', emailVerified: true, emailVerifiedAt: new Date(), passwordHash })
+        .where(eq(users.id, existing[0].id));
+      console.log(`[seed] Updated Super Admin role for ${adminEmail}`);
     }
   }
 }
