@@ -11,7 +11,8 @@ export async function sendVerificationEmail(
   fullName: string,
   verificationUrl: string
 ): Promise<EmailSendResult> {
-  if (!env.resendApiKey) {
+  const apiKey = process.env.RESEND_API_KEY || env.resendApiKey;
+  if (!apiKey) {
     return {
       sent: false,
       provider: 'none',
@@ -23,7 +24,7 @@ export async function sendVerificationEmail(
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${env.resendApiKey}`,
+        Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({

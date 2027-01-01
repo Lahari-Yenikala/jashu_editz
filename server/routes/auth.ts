@@ -100,7 +100,8 @@ router.post('/register', authLimiter, async (req, res, next) => {
       requiresEmailConfig: !verif.emailSent,
       message: verif.emailSent
         ? 'Account created! Please check your email inbox and click the verification link to activate your account.'
-        : 'Account created in unverified state. Email delivery is not yet configured on the server (RESEND_API_KEY missing).',
+        : verif.emailError ||
+          'Account created in unverified state. Email delivery is not configured on the server.',
       ...(verif.devVerificationToken ? { devVerificationToken: verif.devVerificationToken } : {}),
     });
   } catch (err) {
@@ -185,7 +186,7 @@ router.post('/resend-verification', authLimiter, async (req, res, next) => {
       requiresEmailConfig: !verif.emailSent,
       message: verif.emailSent
         ? 'Verification email sent! Please check your inbox.'
-        : 'Email delivery is not configured on the server (RESEND_API_KEY missing).',
+        : verif.emailError || 'Email delivery is not configured on the server.',
       ...(verif.devVerificationToken ? { devVerificationToken: verif.devVerificationToken } : {}),
     });
   } catch (err) {
