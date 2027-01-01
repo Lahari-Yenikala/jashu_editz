@@ -1,0 +1,31 @@
+import dotenv from 'dotenv';
+import path from 'path';
+
+dotenv.config();
+
+export const env = {
+  nodeEnv: process.env.NODE_ENV || 'development',
+  port: Number(process.env.PORT || 5000),
+  databaseUrl: process.env.DATABASE_URL || '',
+  sessionSecret:
+    process.env.SESSION_SECRET ||
+    (process.env.NODE_ENV === 'production'
+      ? ''
+      : 'jashu-editz-dev-session-secret-change-in-production'),
+  geminiApiKey: process.env.GEMINI_API_KEY || '',
+  geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+  clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  maxUploadSizeMb: Number(process.env.MAX_UPLOAD_SIZE_MB || 500),
+  maxVideoDurationSeconds: Number(process.env.MAX_VIDEO_DURATION_SECONDS || 600),
+  maxConcurrentExports: Number(process.env.MAX_CONCURRENT_EXPORTS || 2),
+  tempMediaDirectory: path.resolve(process.cwd(), process.env.TEMP_MEDIA_DIRECTORY || './tmp/media'),
+  exportDirectory: path.resolve(process.cwd(), process.env.EXPORT_DIRECTORY || './tmp/exports'),
+  storageProvider: (process.env.STORAGE_PROVIDER || 'local') as 'local' | 's3',
+  storageBucket: process.env.STORAGE_BUCKET || '',
+  storageRegion: process.env.STORAGE_REGION || '',
+  storageEndpoint: process.env.STORAGE_ENDPOINT || '',
+  storageAccessKey: process.env.STORAGE_ACCESS_KEY || '',
+  storageSecretKey: process.env.STORAGE_SECRET_KEY || '',
+  adminEmail: process.env.ADMIN_EMAIL || '',
+  adminPassword: process.env.ADMIN_PASSWORD || '',
+};

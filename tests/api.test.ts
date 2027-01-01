@@ -1,0 +1,302 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import fs from 'node:fs';
+import path from 'node:path';
+import bcrypt from 'bcryptjs';
+import ffmpegStatic from 'ffmpeg-static';
+
+process.env.PGLITE_MEMORY = '1';
+process.env.NODE_ENV = 'test';
+
+import { createApp } from '../server/index.js';
+import { runMigrations } from '../server/database/migrate.js';
+import { seedDatabase } from '../server/database/seed.js';
+import { closeDb, db } from '../server/database/index.js';
+import { users } from '../server/database/schema.js';
+
+const execFileAsync = promisify(execFile);
+
+let server: http.Server;
+let baseUrl = '';
+
+async function req(
+  urlPath: string,
+  opts: RequestInit & { cookie?: string } = {}
+): Promise<{ status: number; json: any; cookie?: string; res: Response }> {
+  const headers = new Headers(opts.headers || {});
+  if (opts.cookie) headers.set('Cookie', opts.cookie);
+  if (!(opts.body instanceof FormData) && opts.body && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  const res = await fetch(`${baseUrl}${urlPath}`, {
+    ...opts,
+    headers,
+  });
+
+  const setCookie = res.headers.get('set-cookie');
+  const cookie = setCookie ? setCookie.split(';')[0] : undefined;
+  const text = await res.text();
+  let json: any = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    json = text;
+  }
+  return { status: res.status, json, cookie, res };
+}
+
+test.before(async () => {
+  await runMigrations();
+  await seedDatabase();
+  const app = createApp();
+  server = http.createServer(app);
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const addr = server.address() as { port: number };
+  baseUrl = `http://127.0.0.1:${addr.port}`;
+});
+
+test.after(async () => {
+  if (server) {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+  await closeDb();
+});
+
+test('Full API, Auth, Ownership, FFmpeg Export, Pricing, Contact & Admin workflow', async () => {
+  // 1. Health
+  const health = await req('/api/health');
+  assert.equal(health.status, 200);
+  assert.equal(health.json.brand, 'jashu__editz');
+
+  // 2. Register User A
+  const regA = await req('/api/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({
+      fullName: 'Creator A',
+      email: 'creatorA@example.com',
+      password: 'Password123',
+      confirmPassword: 'Password123',
+    }),
+  });
+  assert.equal(regA.status, 201);
+  assert.ok(regA.cookie);
+  const cookieA = regA.cookie!;
+
+  // Duplicate email rejected
+  const dup = await req('/api/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({
+      fullName: 'Creator A2',
+      email: 'creatorA@example.com',
+      password: 'Password123',
+      confirmPassword: 'Password123',
+    }),
+  });
+  assert.equal(dup.status, 409);
+
+  // 3. Forgot & Reset Password
+  const forgot = await req('/api/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify({ email: 'creatorA@example.com' }),
+  });
+  assert.equal(forgot.status, 200);
+  assert.ok(forgot.json.devResetToken);
+
+  const reset = await req('/api/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify({
+      token: forgot.json.devResetToken,
+      password: 'NewPassword123',
+      confirmPassword: 'NewPassword123',
+    }),
+  });
+  assert.equal(reset.status, 200);
+
+  // Login with new password
+  const loginA = await req('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email: 'creatorA@example.com', password: 'NewPassword123' }),
+  });
+  assert.equal(loginA.status, 200);
+
+  // 4. Create Project
+  const createProj = await req('/api/projects', {
+    method: 'POST',
+    cookie: cookieA,
+    body: JSON.stringify({
+      projectName: 'Test Reel 1',
+      category: 'Travel',
+      aspectRatio: '9:16',
+    }),
+  });
+  assert.equal(createProj.status, 201);
+  const projectId = createProj.json.project.id;
+
+  // 5. Register User B and verify strict ownership isolation
+  const regB = await req('/api/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({
+      fullName: 'Creator B',
+      email: 'creatorB@example.com',
+      password: 'Password123',
+      confirmPassword: 'Password123',
+    }),
+  });
+  const cookieB = regB.cookie!;
+
+  const crossGet = await req(`/api/projects/${projectId}`, { cookie: cookieB });
+  assert.equal(crossGet.status, 404);
+
+  const crossAdmin = await req('/api/admin/dashboard', { cookie: cookieB });
+  assert.equal(crossAdmin.status, 403);
+
+  // 6. Generate a real 1-second test MP4 using ffmpeg-static and upload it
+  const sampleMp4 = path.resolve(process.cwd(), 'tmp/test-sample.mp4');
+  fs.mkdirSync(path.dirname(sampleMp4), { recursive: true });
+  await execFileAsync(ffmpegStatic as unknown as string, [
+    '-y',
+    '-f',
+    'lavfi',
+    '-i',
+    'color=c=violet:s=320x568:d=1',
+    '-f',
+    'lavfi',
+    '-i',
+    'anullsrc=r=44100:cl=stereo:d=1',
+    '-shortest',
+    '-c:v',
+    'libx264',
+    '-pix_fmt',
+    'yuv420p',
+    '-c:a',
+    'aac',
+    sampleMp4,
+  ]);
+
+  const form = new FormData();
+  form.append('projectId', projectId);
+  form.append('file', new Blob([fs.readFileSync(sampleMp4)], { type: 'video/mp4' }), 'sample.mp4');
+
+  const uploadRes = await req('/api/media/upload', {
+    method: 'POST',
+    cookie: cookieA,
+    body: form,
+  });
+  assert.equal(uploadRes.status, 201);
+  const asset = uploadRes.json.asset;
+  assert.ok(asset.id);
+
+  // 7. Update project timeline & run real FFmpeg Export
+  const patchProj = await req(`/api/projects/${projectId}`, {
+    method: 'PATCH',
+    cookie: cookieA,
+    body: JSON.stringify({
+      projectData: {
+        videoClips: [
+          {
+            id: 'clip-1',
+            mediaAssetId: asset.id,
+            name: 'sample.mp4',
+            sourceUrl: asset.url,
+            startTime: 0,
+            duration: 1,
+            trimStart: 0,
+            trimEnd: 1,
+            sourceDuration: 1,
+            volume: 1,
+            muted: false,
+            speed: 1,
+            brightness: 0,
+            contrast: 0,
+            saturation: 0,
+            filter: 'cinematic',
+            rotation: 0,
+            scale: 1,
+            cropX: 0,
+            cropY: 0,
+            transitionIn: 'fade',
+            transitionDuration: 0.3,
+          },
+        ],
+        audioClips: [],
+        textOverlays: [],
+        subtitles: [],
+        backgroundColor: '#000000',
+      },
+    }),
+  });
+  assert.equal(patchProj.status, 200);
+
+  const exportStart = await req('/api/export', {
+    method: 'POST',
+    cookie: cookieA,
+    body: JSON.stringify({
+      projectId,
+      resolution: '720p',
+      frameRate: 30,
+      outputFormat: 'mp4',
+    }),
+  });
+  assert.equal(exportStart.status, 202);
+  const jobId = exportStart.json.job.id;
+
+  // Poll until completed
+  let status = 'processing';
+  for (let i = 0; i < 30; i++) {
+    await new Promise((r) => setTimeout(r, 400));
+    const poll = await req(`/api/export/${jobId}`, { cookie: cookieA });
+    status = poll.json.job.status;
+    if (status === 'completed' || status === 'failed') break;
+  }
+  assert.equal(status, 'completed');
+
+  const download = await req(`/api/export/${jobId}/download`, { cookie: cookieA });
+  assert.equal(download.status, 200);
+
+  // 8. Pricing & Contact
+  const pricing = await req('/api/pricing');
+  assert.equal(pricing.status, 200);
+  assert.ok(pricing.json.plans.length >= 4);
+
+  const contact = await req('/api/contact', {
+    method: 'POST',
+    body: JSON.stringify({
+      name: 'Test User',
+      email: 'test@example.com',
+      phone: '9866198903',
+      subject: 'Pro Plan Enquiry',
+      message: 'Interested in upgrading to Pro Plan for our team.',
+    }),
+  });
+  assert.equal(contact.status, 201);
+
+  // 9. Admin Operations
+  const adminHash = await bcrypt.hash('AdminPass123', 10);
+  await db.insert(users).values({
+    fullName: 'Admin',
+    email: 'admin@jashueditz.com',
+    passwordHash: adminHash,
+    role: 'admin',
+  });
+
+  const adminLogin = await req('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email: 'admin@jashueditz.com', password: 'AdminPass123' }),
+  });
+  assert.equal(adminLogin.status, 200);
+  const adminCookie = adminLogin.cookie!;
+
+  const adminDash = await req('/api/admin/dashboard', { cookie: adminCookie });
+  assert.equal(adminDash.status, 200);
+  assert.ok(adminDash.json.stats.totalUsers >= 3);
+
+  const enquiries = await req('/api/admin/enquiries', { cookie: adminCookie });
+  assert.equal(enquiries.status, 200);
+  assert.ok(enquiries.json.enquiries.length >= 1);
+
+  fs.unlinkSync(sampleMp4);
+});

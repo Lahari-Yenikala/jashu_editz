@@ -1,0 +1,18 @@
+{
+  "name": "jashu__editz — Create. Edit. Express.",
+  "short_name": "jashu__editz",
+  "description": "Online short-form video editing platform for Instagram Reels and YouTube Shorts.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07070b",
+  "theme_color": "#7c3aed",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
