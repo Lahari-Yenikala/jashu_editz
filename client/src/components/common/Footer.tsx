@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Film, Phone, MessageCircle } from 'lucide-react';
+import { Film, Phone, MessageCircle, Instagram } from 'lucide-react';
 import { BUSINESS_CONTACT } from '@shared/types/index';
 
 export function Footer() {
@@ -111,6 +111,15 @@ export function Footer() {
               >
                 <MessageCircle className="w-4 h-4 text-[#047857]" />
                 WhatsApp Support
+              </a>
+              <a
+                href={BUSINESS_CONTACT.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2.5 text-[#E5E7EB] hover:text-white transition-colors"
+              >
+                <Instagram className="w-4 h-4 text-[#047857]" />
+                Instagram ({BUSINESS_CONTACT.instagramHandle})
               </a>
               <Link
                 to="/contact"

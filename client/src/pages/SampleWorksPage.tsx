@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Film, Loader2, ArrowRight } from 'lucide-react';
+import { Film, Loader2, ArrowRight, Instagram, ExternalLink } from 'lucide-react';
 import { apiRequest } from '@/services/api';
-import type { SampleWorkDTO } from '@shared/types/index';
+import { BUSINESS_CONTACT, type SampleWorkDTO } from '@shared/types/index';
 
 export function SampleWorksPage() {
   const [works, setWorks] = useState<SampleWorkDTO[]>([]);
@@ -36,12 +36,23 @@ export function SampleWorksPage() {
               jashu__editz.
             </p>
           </div>
-          <Link
-            to="/pricing"
-            className="inline-flex items-center gap-2 rounded-xl btn-royal-green px-5 py-3 text-sm font-semibold shrink-0"
-          >
-            Book Your Edit <ArrowRight className="w-4 h-4" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <a
+              href={BUSINESS_CONTACT.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#A1A1AA]/30 bg-[#171717] px-5 py-3 text-sm font-semibold text-white hover:border-[#047857]"
+            >
+              <Instagram className="w-4 h-4 text-[#047857]" /> View on Instagram ({BUSINESS_CONTACT.instagramHandle})
+              <ExternalLink className="w-3.5 h-3.5 text-[#A1A1AA]" />
+            </a>
+            <Link
+              to="/pricing"
+              className="inline-flex items-center gap-2 rounded-xl btn-royal-green px-5 py-3 text-sm font-semibold"
+            >
+              Book Your Edit <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
         </div>
 
         {categories.length > 1 && (
@@ -68,12 +79,21 @@ export function SampleWorksPage() {
             <Loader2 className="w-8 h-8 animate-spin text-[#047857]" />
           </div>
         ) : filtered.length === 0 ? (
-          <div className="emerald-glass rounded-3xl p-12 text-center space-y-3">
+          <div className="emerald-glass rounded-3xl p-12 text-center space-y-4">
             <Film className="w-10 h-10 text-[#047857] mx-auto" />
-            <h2 className="font-display text-xl font-bold text-white">No Sample Works Yet</h2>
-            <p className="text-sm text-[#A1A1AA]">
-              New edited reels and showcase videos will appear here once posted by Jashwanth.
+            <h2 className="font-display text-xl font-bold text-white">Watch Edited Works on Instagram</h2>
+            <p className="text-sm text-[#A1A1AA] max-w-md mx-auto">
+              Explore our latest edited Reels and creative projects directly on Instagram, or check back here for featured studio uploads.
             </p>
+            <a
+              href={BUSINESS_CONTACT.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl btn-royal-green px-6 py-3 text-sm font-semibold"
+            >
+              <Instagram className="w-4 h-4" /> Open {BUSINESS_CONTACT.instagramHandle} on Instagram
+              <ExternalLink className="w-4 h-4" />
+            </a>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">

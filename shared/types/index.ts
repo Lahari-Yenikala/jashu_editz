@@ -269,5 +269,7 @@ export const BUSINESS_CONTACT = {
   phoneFormatted: '+91 9866198903',
   telHref: 'tel:+919866198903',
   whatsappHref: 'https://wa.me/919866198903',
+  instagramUrl: 'https://www.instagram.com/jashu_edi.tz?lqvp=MWJycWpkZWtyNHpxYw==',
+  instagramHandle: '@jashu_edi.tz',
   supportEmail: 'support@jashueditz.com',
 } as const;

@@ -482,6 +482,14 @@ export function LandingPage() {
             >
               <MessageCircle className="w-4 h-4" /> WhatsApp
             </a>
+            <a
+              href={BUSINESS_CONTACT.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-[#090909] px-5 py-3 text-sm font-semibold text-white hover:bg-[#171717]"
+            >
+              <Instagram className="w-4 h-4" /> {BUSINESS_CONTACT.instagramHandle}
+            </a>
           </div>
         </div>
       </section>
