@@ -22,8 +22,9 @@ export function Navbar() {
   };
 
   const handleLogout = async () => {
+    const wasAdmin = user?.role === 'admin';
     await logout();
-    navigate('/');
+    navigate(wasAdmin ? '/admin/login' : '/login');
   };
 
   return (

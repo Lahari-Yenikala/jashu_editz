@@ -39,7 +39,7 @@ router.post('/login', authLimiter, async (req, res, next) => {
     }
 
     const email = parsed.data.email.toLowerCase();
-    if (env.adminEmail && email !== env.adminEmail.toLowerCase()) {
+    if (email !== env.adminEmail.toLowerCase()) {
       res.status(403).json({ error: 'Access restricted to authorized Super Admin only.' });
       return;
     }

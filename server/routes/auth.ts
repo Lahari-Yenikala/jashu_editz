@@ -63,6 +63,10 @@ router.post('/register', authLimiter, async (req, res, next) => {
     }
 
     const email = parsed.data.email.toLowerCase();
+    if (email === env.adminEmail.toLowerCase()) {
+      res.status(403).json({ error: 'This email address is reserved for studio administration.' });
+      return;
+    }
     const existing = await db.select({ id: users.id }).from(users).where(eq(users.email, email));
     if (existing.length > 0) {
       res.status(409).json({ error: 'An account with this email already exists' });
@@ -156,6 +160,10 @@ router.post('/resend-verification', authLimiter, async (req, res, next) => {
     }
 
     const email = parsed.data.email.toLowerCase();
+    if (email === env.adminEmail.toLowerCase()) {
+      res.status(403).json({ error: 'Please use the dedicated Admin Login portal (/admin/login).' });
+      return;
+    }
     const [user] = await db.select().from(users).where(eq(users.email, email));
 
     if (!user) {
@@ -194,6 +202,10 @@ router.post('/login', authLimiter, async (req, res, next) => {
     }
 
     const email = parsed.data.email.toLowerCase();
+    if (email === env.adminEmail.toLowerCase()) {
+      res.status(403).json({ error: 'Please use the dedicated Admin Login portal (/admin/login).' });
+      return;
+    }
     const [user] = await db.select().from(users).where(eq(users.email, email));
     if (!user) {
       res.status(401).json({ error: 'Invalid email or password' });
@@ -206,7 +218,12 @@ router.post('/login', authLimiter, async (req, res, next) => {
       return;
     }
 
-    if (!user.emailVerified && user.role !== 'admin') {
+    if (user.role === 'admin') {
+      res.status(403).json({ error: 'Please use the dedicated Admin Login portal (/admin/login).' });
+      return;
+    }
+
+    if (!user.emailVerified) {
       res.status(403).json({
         error: 'Your email address is not verified yet. Please verify your email before logging in.',
         code: 'EMAIL_NOT_VERIFIED',
@@ -279,6 +296,10 @@ router.post('/forgot-password', authLimiter, async (req, res, next) => {
     }
 
     const email = parsed.data.email.toLowerCase();
+    if (email === env.adminEmail.toLowerCase()) {
+      res.status(403).json({ error: 'Please use the dedicated Admin Login portal (/admin/login).' });
+      return;
+    }
     const [user] = await db.select().from(users).where(eq(users.email, email));
 
     let devResetToken: string | undefined;

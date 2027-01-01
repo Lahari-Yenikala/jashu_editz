@@ -73,15 +73,24 @@ test('jashu__editz Royal Green Platform E2E: Login at /, Home, Services, Pricing
 
   // Admin Login via /admin/login redirects to /admin/dashboard
   await page.goto('/admin/login');
-  await page.getByPlaceholder('Enter admin email').fill('jashwanth@jashueditz.com');
+  await page.getByPlaceholder('Enter admin email').fill('rasojujeshwanth@gmail.com');
   await page.getByPlaceholder('Enter admin password').fill('AdminPass123');
   await page.getByRole('button', { name: 'Sign In to Admin Panel' }).click();
+  await expect(page).toHaveURL(/\/admin\/dashboard/);
+  await expect(page.getByRole('heading', { name: 'Admin Dashboard' })).toBeVisible();
+
+  // Page refresh preserves /admin/dashboard
+  await page.reload();
   await expect(page).toHaveURL(/\/admin\/dashboard/);
   await expect(page.getByRole('heading', { name: 'Admin Dashboard' })).toBeVisible();
 
   // Admin visiting /dashboard or /login is never shown Customer Portal
   await page.goto('/dashboard');
   await expect(page).toHaveURL(/\/admin\/dashboard/);
+
+  // Verify /register route works independently
+  await page.goto('/register');
+  await expect(page.getByRole('heading', { name: 'Create Customer Account' })).toBeVisible();
 
   // 7. 404 Page
   await page.goto('/non-existent-route-xyz');

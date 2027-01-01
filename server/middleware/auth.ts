@@ -152,8 +152,8 @@ export function requireAdmin(
     res.status(401).json({ error: 'Authentication required' });
     return;
   }
-  if (req.user.role !== 'admin') {
-    res.status(403).json({ error: 'Administrator access required' });
+  if (req.user.role !== 'admin' || req.user.email.toLowerCase() !== env.adminEmail.toLowerCase()) {
+    res.status(403).json({ error: 'Super Admin access required' });
     return;
   }
   next();
