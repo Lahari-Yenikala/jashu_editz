@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Film, Loader2, LogIn, MailCheck, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, Film, Loader2, LogIn, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { useToastStore } from '@/stores/toastStore';
-import { apiRequest } from '@/services/api';
 
 export function LoginPage() {
   const { user, initialized, login } = useAuthStore();
@@ -17,8 +16,6 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [unverifiedEmail, setUnverifiedEmail] = useState('');
-  const [resending, setResending] = useState(false);
 
   useEffect(() => {
     if (initialized && user) {
@@ -29,7 +26,6 @@ export function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    setUnverifiedEmail('');
     setSubmitting(true);
     try {
       const loggedIn = await login(email, password);
@@ -42,34 +38,8 @@ export function LoginPage() {
       navigate(target, { replace: true });
     } catch (err: any) {
       setError(err.message || 'Login failed');
-      if (err.status === 403 || String(err.message).toLowerCase().includes('not verified')) {
-        setUnverifiedEmail(email);
-      }
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleResend = async () => {
-    if (!unverifiedEmail) return;
-    setResending(true);
-    try {
-      const res = await apiRequest<{ emailSent: boolean; message: string }>(
-        '/api/auth/resend-verification',
-        {
-          method: 'POST',
-          body: JSON.stringify({ email: unverifiedEmail }),
-        }
-      );
-      addToast({
-        title: res.emailSent ? 'Verification Email Sent' : 'Email Service Notice',
-        message: res.message,
-        type: res.emailSent ? 'success' : 'info',
-      });
-    } catch (err: any) {
-      addToast({ title: 'Error', message: err.message, type: 'error' });
-    } finally {
-      setResending(false);
     }
   };
 
@@ -126,19 +96,8 @@ export function LoginPage() {
             </div>
 
             {error && (
-              <div className="mb-5 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-xs text-rose-900 space-y-2">
+              <div className="mb-5 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-xs text-rose-900">
                 <p className="font-medium">{error}</p>
-                {unverifiedEmail && (
-                  <button
-                    type="button"
-                    onClick={handleResend}
-                    disabled={resending}
-                    className="inline-flex items-center gap-1.5 font-semibold text-[#064E3B] underline hover:text-[#047857]"
-                  >
-                    <MailCheck className="w-3.5 h-3.5" />
-                    {resending ? 'Sending...' : 'Resend Verification Email'}
-                  </button>
-                )}
               </div>
             )}
 

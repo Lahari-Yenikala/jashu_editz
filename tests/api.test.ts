@@ -72,7 +72,7 @@ test('Full API, Auth, Ownership, FFmpeg Export, Pricing, Contact & Admin workflo
   assert.equal(health.status, 200);
   assert.equal(health.json.brand, 'jashu__editz');
 
-  // 2. Register User A (unverified initially)
+  // 2. Register User A (immediately active, no email verification gate)
   const regA = await req('/api/auth/register', {
     method: 'POST',
     body: JSON.stringify({
@@ -83,22 +83,8 @@ test('Full API, Auth, Ownership, FFmpeg Export, Pricing, Contact & Admin workflo
     }),
   });
   assert.equal(regA.status, 201);
-  assert.equal(regA.json.user.emailVerified, false);
-  assert.ok(regA.json.devVerificationToken);
-
-  // Unverified login must be blocked (403)
-  const blockedLogin = await req('/api/auth/login', {
-    method: 'POST',
-    body: JSON.stringify({ email: 'creatorA@example.com', password: 'Password123' }),
-  });
-  assert.equal(blockedLogin.status, 403);
-
-  // Verify email with token
-  const verifyRes = await req('/api/auth/verify-email', {
-    method: 'POST',
-    body: JSON.stringify({ token: regA.json.devVerificationToken }),
-  });
-  assert.equal(verifyRes.status, 200);
+  assert.equal(regA.json.user.emailVerified, true);
+  assert.ok(regA.cookie);
 
   // Duplicate email rejected
   const dup = await req('/api/auth/register', {
@@ -152,7 +138,7 @@ test('Full API, Auth, Ownership, FFmpeg Export, Pricing, Contact & Admin workflo
   assert.equal(createProj.status, 201);
   const projectId = createProj.json.project.id;
 
-  // 5. Register & verify User B and verify strict ownership isolation
+  // 5. Register User B and verify strict ownership isolation
   const regB = await req('/api/auth/register', {
     method: 'POST',
     body: JSON.stringify({
@@ -161,10 +147,6 @@ test('Full API, Auth, Ownership, FFmpeg Export, Pricing, Contact & Admin workflo
       password: 'Password123',
       confirmPassword: 'Password123',
     }),
-  });
-  await req('/api/auth/verify-email', {
-    method: 'POST',
-    body: JSON.stringify({ token: regB.json.devVerificationToken }),
   });
   const loginB = await req('/api/auth/login', {
     method: 'POST',

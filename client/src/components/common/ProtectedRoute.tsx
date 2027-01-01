@@ -29,10 +29,6 @@ export function ProtectedRoute({ children, requireAdmin = false }: ProtectedRout
     );
   }
 
-  if (!user.emailVerified && user.role !== 'admin') {
-    return <Navigate to="/" state={{ from: location.pathname }} replace />;
-  }
-
   if (requireAdmin && user.role !== 'admin') {
     return <Navigate to="/dashboard" replace />;
   }

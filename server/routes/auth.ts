@@ -81,7 +81,8 @@ router.post('/register', authLimiter, async (req, res, next) => {
         email,
         passwordHash,
         role: 'user',
-        emailVerified: false,
+        emailVerified: true,
+        emailVerifiedAt: new Date(),
       })
       .returning({
         id: users.id,
@@ -92,17 +93,12 @@ router.post('/register', authLimiter, async (req, res, next) => {
         createdAt: users.createdAt,
       });
 
-    const verif = await createAndSendVerification(req, created);
+    const token = signSessionToken({ userId: created.id, role: 'user' });
+    setAuthCookie(res, token);
 
     res.status(201).json({
       user: created,
-      emailSent: verif.emailSent,
-      requiresEmailConfig: !verif.emailSent,
-      message: verif.emailSent
-        ? 'Account created! Please check your email inbox and click the verification link to activate your account.'
-        : verif.emailError ||
-          'Account created in unverified state. Email delivery is not configured on the server.',
-      ...(verif.devVerificationToken ? { devVerificationToken: verif.devVerificationToken } : {}),
+      message: 'Account created successfully!',
     });
   } catch (err) {
     next(err);
@@ -221,14 +217,6 @@ router.post('/login', authLimiter, async (req, res, next) => {
 
     if (user.role === 'admin') {
       res.status(403).json({ error: 'Please use the dedicated Admin Login portal (/admin/login).' });
-      return;
-    }
-
-    if (!user.emailVerified) {
-      res.status(403).json({
-        error: 'Your email address is not verified yet. Please verify your email before logging in.',
-        code: 'EMAIL_NOT_VERIFIED',
-      });
       return;
     }
 

@@ -127,12 +127,6 @@ export async function requireAuth(
     return;
   }
 
-  if (!user.emailVerified && user.role !== 'admin') {
-    clearAuthCookie(res);
-    res.status(403).json({ error: 'Email verification required before accessing this resource.' });
-    return;
-  }
-
   req.user = {
     id: user.id,
     fullName: user.fullName,

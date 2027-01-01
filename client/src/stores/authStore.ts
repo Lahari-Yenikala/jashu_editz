@@ -61,6 +61,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       method: 'POST',
       body: JSON.stringify({ fullName, email, password, confirmPassword }),
     });
+    set({ user: data.user, initialized: true });
     return data;
   },
 
