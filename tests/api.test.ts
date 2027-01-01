@@ -260,7 +260,15 @@ test('Full API, Auth, Ownership, FFmpeg Export, Pricing, Contact & Admin workflo
   // 8. Pricing & Contact
   const pricing = await req('/api/pricing');
   assert.equal(pricing.status, 200);
-  assert.ok(pricing.json.plans.length >= 4);
+  assert.equal(pricing.json.plans.length, 3);
+  assert.deepEqual(
+    pricing.json.plans.map((p: any) => [p.name, p.price]),
+    [
+      ['Basic', 399],
+      ['Premium', 599],
+      ['Professional', 699],
+    ]
+  );
 
   const contact = await req('/api/contact', {
     method: 'POST',

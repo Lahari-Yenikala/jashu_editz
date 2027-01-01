@@ -5,78 +5,72 @@ import { pricingPlans, users } from './schema.js';
 import { env } from '../config/env.js';
 
 export async function seedDatabase() {
-  const [{ value: planCount }] = await db.select({ value: count() }).from(pricingPlans);
+  const existingPlans = await db.select().from(pricingPlans);
+  const hasFreeOrOld = existingPlans.some(
+    (p) => p.name.toLowerCase().includes('free') || p.name.toLowerCase().includes('custom')
+  );
 
-  if (Number(planCount) === 0) {
+  if (existingPlans.length === 0 || hasFreeOrOld) {
+    if (existingPlans.length > 0) {
+      await db.delete(pricingPlans);
+    }
     await db.insert(pricingPlans).values([
       {
-        name: 'Free Plan',
-        description: 'Start creating short-form Reels & Shorts with essential editing tools.',
-        price: '0.00',
+        name: 'Basic',
+        description:
+          'Clean, crisp short-form editing ideal for individual creators starting with Reels & Shorts.',
+        price: '399.00',
         currency: 'INR',
-        billingPeriod: 'monthly',
+        billingPeriod: 'per video',
         features: [
-          '720p MP4 Export (30 FPS)',
-          'Up to 3 active projects',
-          'Multi-track timeline & trimming',
-          'Basic text overlays & filters',
-          '5 AI generations per day',
-          '500 MB media storage',
+          'Instagram Reels & YouTube Shorts (9:16, 1:1, or 4:5)',
+          'Precision clip trimming, splitting & pacing',
+          'Clean transitions & basic color correction',
+          'Synced background music & audio balancing',
+          'Standard text overlays & captions',
+          '720p / 1080p MP4 export at 30 FPS',
         ],
         isActive: true,
         displayOrder: 1,
       },
       {
-        name: 'Basic Plan',
-        description: 'For growing creators publishing consistent Reels and YouTube Shorts.',
-        price: '0.00',
+        name: 'Premium',
+        description:
+          'Our signature creator package with cinematic color grading, dynamic typography & subtitles.',
+        price: '599.00',
         currency: 'INR',
-        billingPeriod: 'monthly',
+        billingPeriod: 'per video',
         features: [
-          '1080p Full HD MP4 Export (30 FPS)',
-          'Unlimited projects',
-          'All transitions & color presets',
-          'SRT subtitle import & styling',
-          '50 AI generations per day',
-          '10 GB media storage',
+          'Instagram Reels, YouTube Shorts & 16:9 formats',
+          'Multi-track timeline editing & seamless transitions',
+          'Cinematic color presets & exposure tuning',
+          'Animated text overlays & styled subtitles (SRT)',
+          'Multi-layer audio mixing & sound leveling',
+          '1080p Full HD MP4 export (30 / 60 FPS)',
         ],
         isActive: true,
         displayOrder: 2,
       },
       {
-        name: 'Pro Plan',
-        description: 'Full creative suite with 60 FPS exports and priority rendering.',
-        price: '0.00',
+        name: 'Professional',
+        description:
+          'High-impact commercial & brand editing engineered for maximum retention and polish.',
+        price: '699.00',
         currency: 'INR',
-        billingPeriod: 'monthly',
+        billingPeriod: 'per video',
         features: [
-          '1080p 60 FPS MP4 Export',
-          'Unlimited projects & exports',
-          'Full Gemini AI script, hook & caption suite',
-          'Multi-track audio & background music',
-          'Unlimited AI generations',
-          '50 GB media storage',
+          'All aspect ratios (9:16, 16:9, 1:1, 4:5, 4:3)',
+          'Advanced multi-clip storytelling & speed ramping',
+          'Custom color grading, contrast & saturation curves',
+          'Bespoke motion typography & full subtitle styling',
+          'AI-assisted hook, title & caption strategy',
+          '1080p 60 FPS master MP4 export',
         ],
         isActive: true,
         displayOrder: 3,
       },
-      {
-        name: 'Custom Plan',
-        description: 'Tailored team & agency packages with dedicated support and custom limits.',
-        price: '0.00',
-        currency: 'INR',
-        billingPeriod: 'custom',
-        features: [
-          'Custom export & storage quotas',
-          'Dedicated account support (+91 9866198903)',
-          'Custom branding & team workflows',
-          'Priority server-side rendering',
-        ],
-        isActive: true,
-        displayOrder: 4,
-      },
     ]);
-    console.log('[seed] Seeded default pricing plans (prices configurable via /admin/pricing)');
+    console.log('[seed] Seeded 3 service pricing plans (Basic ₹399, Premium ₹599, Professional ₹699)');
   }
 
   // Seed admin user only if ADMIN_EMAIL & ADMIN_PASSWORD are provided

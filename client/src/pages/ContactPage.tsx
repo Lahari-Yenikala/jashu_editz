@@ -5,20 +5,30 @@ import { apiRequest } from '@/services/api';
 import { useToastStore } from '@/stores/toastStore';
 import { BUSINESS_CONTACT } from '@shared/types/index';
 
+const SERVICE_OPTIONS = [
+  'Instagram Reels Editing',
+  'YouTube Shorts Editing',
+  'Professional Video Editing',
+  'Social Media Content Editing',
+  'Business Promotional Videos',
+  'Custom Video Editing',
+  'Basic Plan (₹399)',
+  'Premium Plan (₹599)',
+  'Professional Plan (₹699)',
+];
+
 export function ContactPage() {
   const [searchParams] = useSearchParams();
-  const initialPlan = searchParams.get('plan');
+  const initialService = searchParams.get('service') || searchParams.get('plan') || '';
   const { addToast } = useToastStore();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [subject, setSubject] = useState(
-    initialPlan ? `Enquiry about ${initialPlan}` : ''
+  const [service, setService] = useState(
+    SERVICE_OPTIONS.includes(initialService) ? initialService : 'Instagram Reels Editing'
   );
-  const [message, setMessage] = useState(
-    initialPlan ? `Hi jashu__editz team, I would like to learn more about the ${initialPlan}.` : ''
-  );
+  const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -35,6 +45,7 @@ export function ContactPage() {
     e.preventDefault();
     if (submitting) return;
     setError('');
+    setSubmitted(false);
     setSubmitting(true);
     try {
       await apiRequest('/api/contact', {
@@ -43,20 +54,19 @@ export function ContactPage() {
           name,
           email,
           phone: phone || null,
-          subject,
+          subject: `Service Enquiry: ${service}`,
           message,
         }),
       });
       setSubmitted(true);
       addToast({
         title: 'Enquiry Submitted',
-        message: 'Thank you! We will get back to you soon.',
+        message: 'Thank you! We will get back to you shortly.',
         type: 'success',
       });
       setName('');
       setEmail('');
       setPhone('');
-      setSubject('');
       setMessage('');
     } catch (err: any) {
       setError(err.message || 'Could not submit enquiry');
@@ -66,45 +76,57 @@ export function ContactPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-14 space-y-10">
       <div className="text-center max-w-2xl mx-auto">
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-white">Contact jashu__editz</h1>
-        <p className="mt-2 text-sm text-zinc-400">
-          Have questions about plans, custom editing workflows, or support? Reach us directly.
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#e6c875] mb-2">
+          Let&apos;s Create Together
+        </p>
+        <h1 className="font-display text-3xl sm:text-5xl font-bold text-white">
+          Contact jashu__editz
+        </h1>
+        <p className="mt-3 text-sm sm:text-base text-zinc-400">
+          Share your footage goals, choose a service, or reach our studio directly by phone or
+          WhatsApp.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Business Info */}
+        {/* Direct Studio Contact */}
         <div className="lg:col-span-5 space-y-5">
-          <div className="rounded-2xl border border-zinc-800 bg-[#11111a] p-6 space-y-4">
-            <h2 className="font-display text-lg font-semibold text-white">Direct Support</h2>
+          <div className="luxury-glass rounded-3xl border border-white/10 p-7 space-y-5">
+            <h2 className="font-display text-xl font-semibold text-white">Direct Studio Line</h2>
             <p className="text-xs text-zinc-400 leading-relaxed">
-              Call or message our support line for plan upgrades, creator onboarding, and business
-              enquiries.
+              Prefer a quick conversation? Call or message us on WhatsApp to discuss your Reel,
+              Short, or promotional video project.
             </p>
 
-            <div className="rounded-xl border border-zinc-800 bg-[#0a0a10] p-4 flex items-center justify-between">
+            <div className="rounded-2xl border border-white/10 bg-[#08080e] p-4 flex items-center justify-between">
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-zinc-500">Official Phone</p>
+                <p className="text-[11px] uppercase tracking-wider text-zinc-500">
+                  Phone &amp; WhatsApp
+                </p>
                 <p className="font-display text-xl font-bold text-white mt-0.5">
-                  {BUSINESS_CONTACT.phone}
+                  {BUSINESS_CONTACT.phoneFormatted}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleCopyPhone}
-                className="p-2 rounded-lg border border-zinc-700 text-zinc-300 hover:text-white"
+                className="p-2 rounded-xl border border-white/15 text-zinc-300 hover:text-white"
                 aria-label="Copy phone number"
               >
-                {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                {copied ? (
+                  <Check className="w-4 h-4 text-emerald-400" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
               </button>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <a
                 href={BUSINESS_CONTACT.telHref}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-600 py-2.5 text-sm font-semibold text-white hover:bg-violet-500"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 py-3 text-sm font-semibold text-white hover:brightness-110"
               >
                 <Phone className="w-4 h-4" /> Call Now
               </a>
@@ -112,7 +134,7 @@ export function ContactPage() {
                 href={BUSINESS_CONTACT.whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-950/40 py-2.5 text-sm font-semibold text-emerald-300 hover:bg-emerald-900/50"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-950/40 py-3 text-sm font-semibold text-emerald-300 hover:bg-emerald-900/50"
               >
                 <MessageCircle className="w-4 h-4" /> WhatsApp
               </a>
@@ -121,16 +143,18 @@ export function ContactPage() {
         </div>
 
         {/* Contact Form */}
-        <div className="lg:col-span-7 rounded-2xl border border-zinc-800 bg-[#11111a] p-6 sm:p-8">
-          <h2 className="font-display text-lg font-semibold text-white mb-4">Send an Enquiry</h2>
+        <div className="lg:col-span-7 luxury-glass rounded-3xl border border-white/10 p-7 sm:p-9">
+          <h2 className="font-display text-xl font-semibold text-white mb-5">
+            Project Enquiry Form
+          </h2>
 
           {submitted && (
-            <div className="mb-4 rounded-xl border border-emerald-500/40 bg-emerald-950/40 px-4 py-3 text-sm text-emerald-200">
-              Your enquiry has been received and stored. Our team will contact you shortly.
+            <div className="mb-5 rounded-xl border border-emerald-500/40 bg-emerald-950/40 px-4 py-3 text-sm text-emerald-200">
+              Your enquiry has been received and stored. Our studio will contact you shortly.
             </div>
           )}
           {error && (
-            <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-950/40 px-4 py-3 text-sm text-rose-200">
+            <div className="mb-5 rounded-xl border border-rose-500/40 bg-rose-950/40 px-4 py-3 text-sm text-rose-200">
               {error}
             </div>
           )}
@@ -146,18 +170,20 @@ export function ContactPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Your name"
-                  className="w-full rounded-xl border border-zinc-700 bg-[#0a0a10] px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-[#08080e] px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1.5">Email Address</label>
+                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                  Email Address
+                </label>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full rounded-xl border border-zinc-700 bg-[#0a0a10] px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-[#08080e] px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -165,27 +191,31 @@ export function ContactPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                  Phone Number (Optional)
+                  Phone Number
                 </label>
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+91 9866198903"
-                  className="w-full rounded-xl border border-zinc-700 bg-[#0a0a10] px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-[#08080e] px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1.5">Subject</label>
-                <input
-                  type="text"
-                  required
-                  minLength={3}
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder="How can we help?"
-                  className="w-full rounded-xl border border-zinc-700 bg-[#0a0a10] px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
-                />
+                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                  Service Selection
+                </label>
+                <select
+                  value={service}
+                  onChange={(e) => setService(e.target.value)}
+                  className="w-full rounded-xl border border-white/10 bg-[#08080e] px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
+                >
+                  {SERVICE_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 
@@ -197,17 +227,21 @@ export function ContactPage() {
                 minLength={10}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Tell us about your requirements..."
-                className="w-full rounded-xl border border-zinc-700 bg-[#0a0a10] px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
+                placeholder="Describe your footage, platform, and editing style..."
+                className="w-full rounded-xl border border-white/10 bg-[#08080e] px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-600/25 disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 via-purple-600 to-blue-600 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-600/25 hover:brightness-110 disabled:opacity-60"
             >
-              {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+              {submitting ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Send className="w-4 h-4" />
+              )}
               {submitting ? 'Submitting...' : 'Submit Enquiry'}
             </button>
           </form>
