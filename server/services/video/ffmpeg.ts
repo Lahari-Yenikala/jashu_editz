@@ -1,10 +1,11 @@
+/// <reference path="../../../shared/ffprobe-static.d.ts" />
 import { execFile, spawn, type ChildProcess } from 'child_process';
 import { promisify } from 'util';
 import fs from 'fs';
 import path from 'path';
 import ffmpegStatic from 'ffmpeg-static';
 import ffprobeStatic from 'ffprobe-static';
-import type { AspectRatio, FilterPreset, ProjectData, VideoClip } from '@shared/types/index.js';
+import type { AspectRatio, FilterPreset, ProjectData, VideoClip } from '../../../shared/types/index.js';
 
 const execFileAsync = promisify(execFile);
 

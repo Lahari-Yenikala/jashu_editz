@@ -1,4 +1,1 @@
-declare module 'ffprobe-static' {
-  const ffprobe: { path: string };
-  export default ffprobe;
-}
+// Server-specific type declarations are in shared/ffprobe-static.d.ts
