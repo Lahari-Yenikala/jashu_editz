@@ -41,7 +41,7 @@ const PAYMENT_STATUSES: PaymentStatus[] = ['Pending', 'Paid', 'Confirmed'];
 function AdminNav() {
   const { pathname } = useLocation();
   const tabs = [
-    { to: '/admin', label: 'Overview', icon: Shield },
+    { to: '/admin/dashboard', label: 'Overview', icon: Shield },
     { to: '/admin/orders', label: 'Editing Orders', icon: Package },
     { to: '/admin/customers', label: 'Customers', icon: Users },
     { to: '/admin/pricing', label: 'Pricing Plans', icon: CreditCard },

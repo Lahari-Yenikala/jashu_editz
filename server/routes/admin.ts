@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { asc, count, desc, eq } from 'drizzle-orm';
+import bcrypt from 'bcryptjs';
+import { asc, count, desc, eq, inArray } from 'drizzle-orm';
 import { db } from '../database/index.js';
 import {
   contactEnquiries,
@@ -11,15 +12,73 @@ import {
   projects,
   users,
 } from '../database/schema.js';
-import { requireAdmin, requireAuth } from '../middleware/auth.js';
 import {
+  requireAdmin,
+  requireAuth,
+  setAuthCookie,
+  signSessionToken,
+} from '../middleware/auth.js';
+import { authLimiter } from '../middleware/security.js';
+import { env } from '../config/env.js';
+import {
+  loginSchema,
   pricingPlanSchema,
   updateEnquiryStatusSchema,
   updateOrderStatusSchema,
 } from '../../shared/schemas/index.js';
-import { inArray } from 'drizzle-orm';
 
 const router = Router();
+
+// Private Super Admin login endpoint (Jashwanth only)
+router.post('/login', authLimiter, async (req, res, next) => {
+  try {
+    const parsed = loginSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.errors[0]?.message || 'Invalid credentials' });
+      return;
+    }
+
+    const email = parsed.data.email.toLowerCase();
+    if (env.adminEmail && email !== env.adminEmail.toLowerCase()) {
+      res.status(403).json({ error: 'Access restricted to authorized Super Admin only.' });
+      return;
+    }
+
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    if (!user) {
+      res.status(401).json({ error: 'Invalid admin credentials' });
+      return;
+    }
+
+    const valid = await bcrypt.compare(parsed.data.password, user.passwordHash);
+    if (!valid) {
+      res.status(401).json({ error: 'Invalid admin credentials' });
+      return;
+    }
+
+    if (user.role !== 'admin') {
+      res.status(403).json({ error: 'Access restricted to authorized Super Admin only.' });
+      return;
+    }
+
+    const token = signSessionToken({ userId: user.id, role: 'admin' });
+    setAuthCookie(res, token);
+
+    res.json({
+      user: {
+        id: user.id,
+        fullName: user.fullName,
+        email: user.email,
+        role: user.role,
+        emailVerified: user.emailVerified,
+        createdAt: user.createdAt,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.use(requireAuth, requireAdmin);
 
 router.get('/dashboard', async (_req, res, next) => {

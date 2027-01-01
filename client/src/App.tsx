@@ -29,6 +29,7 @@ import {
   AdminPricingPage,
   AdminEnquiriesPage,
 } from '@/pages/AdminPages';
+import { AdminLoginPage } from '@/pages/AdminLoginPage';
 
 function AppShell() {
   const { fetchMe } = useAuthStore();
@@ -106,8 +107,18 @@ function AppShell() {
             }
           />
 
+          {/* Private Jashwanth Super Admin Routes */}
+          <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route
             path="/admin"
+            element={
+              <ProtectedRoute requireAdmin>
+                <Navigate to="/admin/dashboard" replace />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/dashboard"
             element={
               <ProtectedRoute requireAdmin>
                 <AdminDashboardPage />

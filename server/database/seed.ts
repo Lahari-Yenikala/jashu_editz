@@ -73,7 +73,7 @@ export async function seedDatabase() {
     console.log('[seed] Seeded 3 service pricing plans (Basic ₹399, Premium ₹599, Professional ₹699)');
   }
 
-  // Seed admin user only if ADMIN_EMAIL & ADMIN_PASSWORD are provided
+  // Seed Jashwanth Super Admin user if ADMIN_EMAIL & ADMIN_PASSWORD are provided
   if (env.adminEmail && env.adminPassword) {
     const existing = await db
       .select()
@@ -82,12 +82,14 @@ export async function seedDatabase() {
     if (existing.length === 0) {
       const passwordHash = await bcrypt.hash(env.adminPassword, 12);
       await db.insert(users).values({
-        fullName: 'jashu__editz Admin',
+        fullName: 'Jashwanth (Super Admin)',
         email: env.adminEmail.toLowerCase(),
         passwordHash,
         role: 'admin',
+        emailVerified: true,
+        emailVerifiedAt: new Date(),
       });
-      console.log(`[seed] Seeded admin account for ${env.adminEmail}`);
+      console.log(`[seed] Seeded Super Admin account for ${env.adminEmail}`);
     }
   }
 }

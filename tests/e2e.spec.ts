@@ -58,7 +58,19 @@ test('jashu__editz Royal Green Platform E2E: Login at /, Home, Services, Pricing
   );
   expect(overflowMobile).toBe(false);
 
-  // 6. 404 Page
+  // 6. Private Admin Panel Isolation & /admin/login
+  await page.goto('/admin/dashboard');
+  await expect(page).toHaveURL(/\/admin\/login/);
+  await expect(page.getByRole('heading', { name: 'Jashwanth Super Admin' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign In to Admin Panel' })).toBeVisible();
+
+  // Ensure no admin link appears on public customer pages
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: /Admin/i })).toHaveCount(0);
+  await page.goto('/home');
+  await expect(page.getByRole('link', { name: /Admin/i })).toHaveCount(0);
+
+  // 7. 404 Page
   await page.goto('/non-existent-route-xyz');
   await expect(page.getByText('Page Not Found')).toBeVisible();
 

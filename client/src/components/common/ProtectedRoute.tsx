@@ -20,7 +20,13 @@ export function ProtectedRoute({ children, requireAdmin = false }: ProtectedRout
   }
 
   if (!user) {
-    return <Navigate to="/" state={{ from: location.pathname }} replace />;
+    return (
+      <Navigate
+        to={requireAdmin ? '/admin/login' : '/'}
+        state={{ from: location.pathname }}
+        replace
+      />
+    );
   }
 
   if (!user.emailVerified && user.role !== 'admin') {

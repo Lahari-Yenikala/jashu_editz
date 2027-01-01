@@ -339,18 +339,31 @@ test('Full API, Auth, Ownership, FFmpeg Export, Pricing, Contact & Admin workflo
   const ownerDownload = await req(`/api/orders/files/${uploadedFileId}/download`, { cookie: cookieA });
   assert.equal(ownerDownload.status, 200);
 
-  // 9. Admin Operations
+  // 9. Admin Operations & Customer Isolation
+  const custAdminLogin = await req('/api/admin/login', {
+    method: 'POST',
+    body: JSON.stringify({ email: 'creatorB@example.com', password: 'Password123' }),
+  });
+  assert.equal(custAdminLogin.status, 403);
+
+  const custOrders = await req('/api/admin/orders', { cookie: cookieB });
+  assert.equal(custOrders.status, 403);
+
+  const custCustomers = await req('/api/admin/customers', { cookie: cookieB });
+  assert.equal(custCustomers.status, 403);
+
   const adminHash = await bcrypt.hash('AdminPass123', 10);
   await db.insert(users).values({
-    fullName: 'Admin',
-    email: 'admin@jashueditz.com',
+    fullName: 'Jashwanth',
+    email: 'jashwanth@jashueditz.com',
     passwordHash: adminHash,
     role: 'admin',
+    emailVerified: true,
   });
 
-  const adminLogin = await req('/api/auth/login', {
+  const adminLogin = await req('/api/admin/login', {
     method: 'POST',
-    body: JSON.stringify({ email: 'admin@jashueditz.com', password: 'AdminPass123' }),
+    body: JSON.stringify({ email: 'jashwanth@jashueditz.com', password: 'AdminPass123' }),
   });
   assert.equal(adminLogin.status, 200);
   const adminCookie = adminLogin.cookie!;
@@ -358,6 +371,22 @@ test('Full API, Auth, Ownership, FFmpeg Export, Pricing, Contact & Admin workflo
   const adminDash = await req('/api/admin/dashboard', { cookie: adminCookie });
   assert.equal(adminDash.status, 200);
   assert.ok(adminDash.json.stats.totalUsers >= 3);
+
+  const adminCustomers = await req('/api/admin/customers', { cookie: adminCookie });
+  assert.equal(adminCustomers.status, 200);
+  assert.ok(adminCustomers.json.customers.length >= 3);
+
+  const adminOrders = await req('/api/admin/orders', { cookie: adminCookie });
+  assert.equal(adminOrders.status, 200);
+  assert.ok(adminOrders.json.orders.length >= 1);
+
+  const updateOrder = await req(`/api/admin/orders/${orderId}`, {
+    method: 'PATCH',
+    cookie: adminCookie,
+    body: JSON.stringify({ status: 'Editing in Progress', paymentStatus: 'Paid' }),
+  });
+  assert.equal(updateOrder.status, 200);
+  assert.equal(updateOrder.json.order.status, 'Editing in Progress');
 
   const enquiries = await req('/api/admin/enquiries', { cookie: adminCookie });
   assert.equal(enquiries.status, 200);
