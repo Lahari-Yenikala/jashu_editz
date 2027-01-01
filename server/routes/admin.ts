@@ -1,17 +1,29 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
+import multer from 'multer';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import { asc, count, desc, eq, inArray } from 'drizzle-orm';
 import { db } from '../database/index.js';
 import {
   contactEnquiries,
+  customerReviews,
   editingOrders,
   exportJobs,
   notifications,
   orderFiles,
   pricingPlans,
   projects,
+  sampleWorks,
   users,
 } from '../database/schema.js';
+import {
+  generateStorageKey,
+  isSupabaseStorageConfigured,
+  mediaStorage,
+  uploadPrivateFootageToSupabase,
+} from '../services/storage/index.js';
 import {
   requireAdmin,
   requireAuth,
@@ -359,6 +371,123 @@ router.patch('/orders/:id', async (req, res, next) => {
     });
 
     res.json({ order: { ...updated, planPrice: Number(updated.planPrice) } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+const sampleUpload = multer({
+  dest: process.env.VERCEL
+    ? path.join(os.tmpdir(), 'jashu-sample-uploads')
+    : path.resolve(process.cwd(), './tmp/sample-uploads'),
+  limits: {
+    fileSize: env.maxUploadSizeMb * 1024 * 1024,
+  },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (['.mp4', '.mov', '.webm', '.m4v'].includes(ext) || file.mimetype.startsWith('video/')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only video files (MP4, MOV, WebM) are allowed for sample works.'));
+    }
+  },
+});
+
+router.post('/works', sampleUpload.single('video'), async (req, res, next) => {
+  const file = req.file;
+  try {
+    if (!file) {
+      res.status(400).json({ error: 'Please select a video file to upload.' });
+      return;
+    }
+
+    const title = String(req.body.title || '').trim();
+    const category = String(req.body.category || 'Instagram Reels Editing').trim();
+    const description = String(req.body.description || '').trim() || null;
+
+    if (title.length < 2) {
+      res.status(400).json({ error: 'Title must be at least 2 characters.' });
+      return;
+    }
+
+    const ext = path.extname(file.originalname).toLowerCase() || '.mp4';
+    const storageKey = `samples/${path.basename(generateStorageKey('media', ext))}`;
+    const useSupabase = isSupabaseStorageConfigured();
+
+    if (useSupabase) {
+      const buf = await fs.promises.readFile(file.path);
+      await uploadPrivateFootageToSupabase(storageKey, buf, file.mimetype || 'video/mp4');
+    } else {
+      await mediaStorage.saveFromFile(storageKey, file.path);
+    }
+
+    const [created] = await db
+      .insert(sampleWorks)
+      .values({
+        title: title.slice(0, 200),
+        description,
+        category: category.slice(0, 100),
+        videoStorageKey: storageKey,
+        fileType: file.mimetype || 'video/mp4',
+        storageProvider: useSupabase ? 'supabase' : 'local',
+      })
+      .returning();
+
+    res.status(201).json({
+      work: {
+        id: created.id,
+        title: created.title,
+        description: created.description,
+        category: created.category,
+        fileType: created.fileType,
+        videoUrl: `/api/showcase/works/${created.id}/video`,
+        createdAt: created.createdAt,
+      },
+    });
+  } catch (err) {
+    next(err);
+  } finally {
+    if (file?.path && fs.existsSync(file.path)) {
+      fs.promises.unlink(file.path).catch(() => {});
+    }
+  }
+});
+
+router.delete('/works/:id', async (req, res, next) => {
+  try {
+    const [deleted] = await db
+      .delete(sampleWorks)
+      .where(eq(sampleWorks.id, String(req.params.id)))
+      .returning();
+
+    if (!deleted) {
+      res.status(404).json({ error: 'Sample work not found' });
+      return;
+    }
+
+    if (deleted.storageProvider === 'local') {
+      await mediaStorage.delete(deleted.videoStorageKey).catch(() => {});
+    }
+
+    res.json({ message: 'Sample work deleted', id: deleted.id });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/reviews/:id', async (req, res, next) => {
+  try {
+    const [deleted] = await db
+      .delete(customerReviews)
+      .where(eq(customerReviews.id, String(req.params.id)))
+      .returning({ id: customerReviews.id });
+
+    if (!deleted) {
+      res.status(404).json({ error: 'Review not found' });
+      return;
+    }
+
+    res.json({ message: 'Review deleted', id: deleted.id });
   } catch (err) {
     next(err);
   }

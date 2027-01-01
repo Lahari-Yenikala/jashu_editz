@@ -75,6 +75,26 @@ export function Navbar() {
             Pricing
           </Link>
           <Link
+            to="/works"
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              location.pathname === '/works'
+                ? 'bg-[#064E3B]/35 text-white border border-[#047857]/50'
+                : 'text-[#E5E7EB] hover:text-white hover:bg-[#171717]'
+            }`}
+          >
+            Sample Works
+          </Link>
+          <Link
+            to="/reviews"
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              location.pathname === '/reviews'
+                ? 'bg-[#064E3B]/35 text-white border border-[#047857]/50'
+                : 'text-[#E5E7EB] hover:text-white hover:bg-[#171717]'
+            }`}
+          >
+            Reviews
+          </Link>
+          <Link
             to="/contact"
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               location.pathname === '/contact'
@@ -154,6 +174,18 @@ export function Navbar() {
             className="block rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#E5E7EB] hover:bg-[#171717]"
           >
             Pricing
+          </Link>
+          <Link
+            to="/works"
+            className="block rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#E5E7EB] hover:bg-[#171717]"
+          >
+            Sample Works
+          </Link>
+          <Link
+            to="/reviews"
+            className="block rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#E5E7EB] hover:bg-[#171717]"
+          >
+            Reviews
           </Link>
           <Link
             to="/contact"

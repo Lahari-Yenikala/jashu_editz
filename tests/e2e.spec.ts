@@ -88,6 +88,19 @@ test('jashu__editz Royal Green Platform E2E: Login at /, Home, Services, Pricing
   await page.goto('/dashboard');
   await expect(page).toHaveURL(/\/admin\/dashboard/);
 
+  // Verify /works and /reviews pages
+  await page.goto('/works');
+  await expect(page.getByRole('heading', { name: 'Sample Edited Works' })).toBeVisible();
+
+  await page.goto('/reviews');
+  await expect(page.getByRole('heading', { name: 'Customer Reviews' })).toBeVisible();
+  await page.getByPlaceholder('Enter your name').fill('Playwright Reviewer');
+  await page
+    .getByPlaceholder('Tell others about the editing quality, pacing, and communication...')
+    .fill('Super clean transitions and fast communication!');
+  await page.getByRole('button', { name: 'Submit Review' }).click();
+  await expect(page.getByText('Super clean transitions and fast communication!')).toBeVisible();
+
   // Verify /register route works independently
   await page.goto('/register');
   await expect(page.getByRole('heading', { name: 'Create Customer Account' })).toBeVisible();

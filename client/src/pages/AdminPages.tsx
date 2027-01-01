@@ -16,8 +16,10 @@ import {
   Download,
   CheckCircle2,
   AlertCircle,
+  Film,
+  Upload,
 } from 'lucide-react';
-import { apiRequest } from '@/services/api';
+import { apiRequest, uploadSampleWorkWithProgress } from '@/services/api';
 import { useToastStore } from '@/stores/toastStore';
 import type {
   ContactEnquiryDTO,
@@ -25,6 +27,7 @@ import type {
   OrderStatus,
   PaymentStatus,
   PricingPlanDTO,
+  SampleWorkDTO,
   UserDTO,
 } from '@shared/types/index';
 
@@ -43,6 +46,7 @@ function AdminNav() {
   const tabs = [
     { to: '/admin/dashboard', label: 'Overview', icon: Shield },
     { to: '/admin/orders', label: 'Editing Orders', icon: Package },
+    { to: '/admin/works', label: 'Sample Works', icon: Film },
     { to: '/admin/customers', label: 'Customers', icon: Users },
     { to: '/admin/pricing', label: 'Pricing Plans', icon: CreditCard },
     { to: '/admin/enquiries', label: 'Enquiries', icon: Mail },
@@ -631,6 +635,172 @@ export function AdminEnquiriesPage() {
                 </select>
               </div>
               <p className="text-sm text-[#E5E7EB]">{enq.message}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const SAMPLE_CATEGORIES = [
+  'Instagram Reels Editing',
+  'YouTube Shorts Editing',
+  'Professional Video Editing',
+  'Social Media Content Editing',
+  'Business Promotional Videos',
+  'Custom Video Editing',
+];
+
+export function AdminWorksPage() {
+  const { addToast } = useToastStore();
+  const [works, setWorks] = useState<SampleWorkDTO[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState(SAMPLE_CATEGORIES[0]);
+  const [description, setDescription] = useState('');
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [uploading, setUploading] = useState(false);
+
+  const loadWorks = () => {
+    setLoading(true);
+    apiRequest<{ works: SampleWorkDTO[] }>('/api/showcase/works')
+      .then((res) => setWorks(res.works))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadWorks();
+  }, []);
+
+  const handleUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!videoFile || uploading) return;
+    setUploading(true);
+    setProgress(0);
+    try {
+      const { promise } = uploadSampleWorkWithProgress(
+        title.trim(),
+        category,
+        description.trim(),
+        videoFile,
+        setProgress
+      );
+      const res = await promise;
+      setWorks((prev) => [res.work, ...prev]);
+      setTitle('');
+      setDescription('');
+      setVideoFile(null);
+      addToast({ title: 'Sample Work Posted', message: 'Now visible on /works.', type: 'success' });
+    } catch (err: any) {
+      addToast({ title: 'Upload failed', message: err.message || 'Could not upload video', type: 'error' });
+    } finally {
+      setUploading(false);
+      setProgress(null);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!window.confirm('Remove this sample video?')) return;
+    await apiRequest(`/api/admin/works/${id}`, { method: 'DELETE' });
+    setWorks((prev) => prev.filter((w) => w.id !== id));
+    addToast({ title: 'Sample work deleted', type: 'success' });
+  };
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <h1 className="font-display text-2xl sm:text-3xl font-bold text-white">
+        Manage Sample Edited Works
+      </h1>
+      <AdminNav />
+
+      <form onSubmit={handleUpload} className="emerald-glass rounded-2xl p-6 space-y-4">
+        <h2 className="font-semibold text-white flex items-center gap-2">
+          <Upload className="w-4 h-4 text-[#047857]" /> Post New Edited Sample Video
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <input
+            type="text"
+            required
+            minLength={2}
+            placeholder="Video Title (e.g. Luxury Car Reel)"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="rounded-xl border border-[#A1A1AA]/30 bg-[#090909] px-3.5 py-2.5 text-sm text-white"
+          />
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="rounded-xl border border-[#A1A1AA]/30 bg-[#090909] px-3.5 py-2.5 text-sm text-white"
+          >
+            {SAMPLE_CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </div>
+        <textarea
+          rows={2}
+          placeholder="Short description of edits, transitions, or color grading (optional)"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          className="w-full rounded-xl border border-[#A1A1AA]/30 bg-[#090909] px-3.5 py-2.5 text-sm text-white"
+        />
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <input
+            type="file"
+            required
+            accept="video/mp4,video/quicktime,video/webm,video/*"
+            onChange={(e) => setVideoFile(e.target.files?.[0] || null)}
+            className="text-xs text-[#E5E7EB] file:mr-3 file:rounded-lg file:border-0 file:bg-[#064E3B] file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-white"
+          />
+          <button
+            type="submit"
+            disabled={uploading || !videoFile}
+            className="inline-flex items-center justify-center gap-2 rounded-xl btn-royal-green px-6 py-2.5 text-sm font-semibold disabled:opacity-50"
+          >
+            {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+            {uploading ? `Uploading ${progress ?? 0}%...` : 'Post Sample Video'}
+          </button>
+        </div>
+      </form>
+
+      {loading ? (
+        <div className="flex justify-center py-12">
+          <Loader2 className="w-7 h-7 animate-spin text-[#047857]" />
+        </div>
+      ) : works.length === 0 ? (
+        <div className="emerald-glass rounded-2xl p-10 text-center text-[#A1A1AA]">
+          No sample videos posted yet.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {works.map((w) => (
+            <div key={w.id} className="emerald-glass rounded-2xl overflow-hidden flex flex-col justify-between">
+              <video
+                src={w.videoUrl}
+                controls
+                playsInline
+                preload="metadata"
+                className="w-full aspect-video bg-black object-contain"
+              />
+              <div className="p-4 flex items-start justify-between gap-2">
+                <div>
+                  <span className="text-[10px] font-bold uppercase text-[#047857]">{w.category}</span>
+                  <h3 className="font-semibold text-white text-sm">{w.title}</h3>
+                  {w.description && <p className="text-xs text-[#A1A1AA] mt-1">{w.description}</p>}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(w.id)}
+                  className="p-2 rounded-lg border border-[#A1A1AA]/20 text-rose-400 hover:border-rose-500 shrink-0"
+                  aria-label={`Delete ${w.title}`}
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           ))}
         </div>

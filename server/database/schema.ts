@@ -176,3 +176,24 @@ export const notifications = pgTable('notifications', {
   isRead: boolean('is_read').notNull().default(false),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
 });
+
+export const sampleWorks = pgTable('sample_works', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  title: varchar('title', { length: 200 }).notNull(),
+  description: text('description'),
+  category: varchar('category', { length: 100 }).notNull(),
+  videoStorageKey: text('video_storage_key').notNull(),
+  fileType: varchar('file_type', { length: 100 }).notNull().default('video/mp4'),
+  storageProvider: varchar('storage_provider', { length: 30 }).notNull().default('local'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
+});
+
+export const customerReviews = pgTable('customer_reviews', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+  customerName: varchar('customer_name', { length: 150 }).notNull(),
+  serviceCategory: varchar('service_category', { length: 100 }).notNull(),
+  rating: integer('rating').notNull(),
+  comment: text('comment').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
+});

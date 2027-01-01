@@ -22,9 +22,12 @@ import { ContactPage } from '@/pages/ContactPage';
 import { ProfilePage } from '@/pages/ProfilePage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { TermsPage, PrivacyPage, NotFoundPage } from '@/pages/LegalPages';
+import { SampleWorksPage } from '@/pages/SampleWorksPage';
+import { ReviewsPage } from '@/pages/ReviewsPage';
 import {
   AdminDashboardPage,
   AdminOrdersPage,
+  AdminWorksPage,
   AdminCustomersPage,
   AdminPricingPage,
   AdminEnquiriesPage,
@@ -54,6 +57,8 @@ function AppShell() {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/pricing" element={<PricingPage />} />
+          <Route path="/works" element={<SampleWorksPage />} />
+          <Route path="/reviews" element={<ReviewsPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
@@ -130,6 +135,14 @@ function AppShell() {
             element={
               <ProtectedRoute requireAdmin>
                 <AdminOrdersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/works"
+            element={
+              <ProtectedRoute requireAdmin>
+                <AdminWorksPage />
               </ProtectedRoute>
             }
           />

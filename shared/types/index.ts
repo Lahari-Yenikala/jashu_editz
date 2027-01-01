@@ -243,6 +243,25 @@ export interface NotificationDTO {
   createdAt: string;
 }
 
+export interface SampleWorkDTO {
+  id: string;
+  title: string;
+  description: string | null;
+  category: string;
+  fileType: string;
+  videoUrl: string;
+  createdAt: string;
+}
+
+export interface CustomerReviewDTO {
+  id: string;
+  customerName: string;
+  serviceCategory: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
 export const BUSINESS_CONTACT = {
   brandName: 'jashu__editz',
   tagline: 'Create. Edit. Express.',

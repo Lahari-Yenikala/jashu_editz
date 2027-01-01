@@ -144,3 +144,10 @@ export const updateOrderStatusSchema = z.object({
   ]),
   paymentStatus: z.enum(['Pending', 'Paid', 'Confirmed']).optional(),
 });
+
+export const createReviewSchema = z.object({
+  customerName: z.string().trim().min(2, 'Name must be at least 2 characters').max(150),
+  serviceCategory: z.string().trim().min(2, 'Service category is required').max(100),
+  rating: z.number().int().min(1, 'Rating must be between 1 and 5').max(5),
+  comment: z.string().trim().min(5, 'Review must be at least 5 characters').max(1500),
+});

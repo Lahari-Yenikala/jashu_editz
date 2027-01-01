@@ -127,3 +127,51 @@ export function uploadOrderFilesWithProgress(
     abort: () => xhr.abort(),
   };
 }
+
+export function uploadSampleWorkWithProgress(
+  title: string,
+  category: string,
+  description: string,
+  videoFile: File,
+  onProgress: (percent: number) => void
+): { promise: Promise<{ work: any }>; abort: () => void } {
+  const xhr = new XMLHttpRequest();
+  const promise = new Promise<{ work: any }>((resolve, reject) => {
+    const formData = new FormData();
+    formData.append('title', title);
+    formData.append('category', category);
+    formData.append('description', description);
+    formData.append('video', videoFile);
+
+    xhr.open('POST', '/api/admin/works', true);
+    xhr.withCredentials = true;
+
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) {
+        onProgress(Math.round((event.loaded / event.total) * 100));
+      }
+    };
+
+    xhr.onload = () => {
+      try {
+        const data = JSON.parse(xhr.responseText || '{}');
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve(data);
+        } else {
+          reject(new ApiError(data.error || 'Upload failed', xhr.status));
+        }
+      } catch {
+        reject(new ApiError('Upload failed', xhr.status || 500));
+      }
+    };
+
+    xhr.onerror = () => reject(new ApiError('Network error during upload', 0));
+    xhr.onabort = () => reject(new ApiError('Upload cancelled', 0));
+    xhr.send(formData);
+  });
+
+  return {
+    promise,
+    abort: () => xhr.abort(),
+  };
+}

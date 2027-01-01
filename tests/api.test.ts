@@ -377,6 +377,52 @@ test('Full API, Auth, Ownership, FFmpeg Export, Pricing, Contact & Admin workflo
   assert.equal(updateOrder.status, 200);
   assert.equal(updateOrder.json.order.status, 'Editing in Progress');
 
+  // 10. Admin Sample Works Upload & Public Showcase + Customer Reviews
+  const custPostWork = await req('/api/admin/works', {
+    method: 'POST',
+    cookie: cookieB,
+    body: new FormData(),
+  });
+  assert.equal(custPostWork.status, 403);
+
+  const sampleForm = new FormData();
+  sampleForm.append('title', 'Sample Travel Reel');
+  sampleForm.append('category', 'Instagram Reels Editing');
+  sampleForm.append('description', 'Color graded and beat-synced.');
+  sampleForm.append('video', new Blob([fs.readFileSync(sampleMp4)], { type: 'video/mp4' }), 'sample-work.mp4');
+
+  const adminPostWork = await req('/api/admin/works', {
+    method: 'POST',
+    cookie: adminCookie,
+    body: sampleForm,
+  });
+  assert.equal(adminPostWork.status, 201);
+  const workId = adminPostWork.json.work.id;
+
+  const publicWorks = await req('/api/showcase/works');
+  assert.equal(publicWorks.status, 200);
+  assert.ok(publicWorks.json.works.some((w: any) => w.id === workId));
+
+  const streamWork = await req(`/api/showcase/works/${workId}/video`);
+  assert.equal(streamWork.status, 200);
+
+  const postReview = await req('/api/showcase/reviews', {
+    method: 'POST',
+    cookie: cookieA,
+    body: JSON.stringify({
+      customerName: 'Creator A',
+      serviceCategory: 'Instagram Reels Editing',
+      rating: 5,
+      comment: 'Amazing pacing and crisp color grading!',
+    }),
+  });
+  assert.equal(postReview.status, 201);
+
+  const publicReviews = await req('/api/showcase/reviews');
+  assert.equal(publicReviews.status, 200);
+  assert.equal(publicReviews.json.total, 1);
+  assert.equal(publicReviews.json.averageRating, 5);
+
   const enquiries = await req('/api/admin/enquiries', { cookie: adminCookie });
   assert.equal(enquiries.status, 200);
   assert.ok(enquiries.json.enquiries.length >= 1);
