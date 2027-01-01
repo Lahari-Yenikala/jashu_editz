@@ -355,7 +355,7 @@ test('Full API, Auth, Ownership, FFmpeg Export, Pricing, Contact & Admin workflo
   const adminHash = await bcrypt.hash('AdminPass123', 10);
   await db.insert(users).values({
     fullName: 'Jashwanth',
-    email: 'rasojujeshwanth@gmail.com',
+    email: 'rjeshu1355@gmail.com',
     passwordHash: adminHash,
     role: 'admin',
     emailVerified: true,
@@ -364,13 +364,13 @@ test('Full API, Auth, Ownership, FFmpeg Export, Pricing, Contact & Admin workflo
   // Admin email cannot log in via Customer Login endpoint
   const adminOnCustomerLogin = await req('/api/auth/login', {
     method: 'POST',
-    body: JSON.stringify({ email: 'rasojujeshwanth@gmail.com', password: 'AdminPass123' }),
+    body: JSON.stringify({ email: 'rjeshu1355@gmail.com', password: 'AdminPass123' }),
   });
   assert.equal(adminOnCustomerLogin.status, 403);
 
   const adminLogin = await req('/api/admin/login', {
     method: 'POST',
-    body: JSON.stringify({ email: 'rasojujeshwanth@gmail.com', password: 'AdminPass123' }),
+    body: JSON.stringify({ email: 'rjeshu1355@gmail.com', password: 'AdminPass123' }),
   });
   assert.equal(adminLogin.status, 200);
   const adminCookie = adminLogin.cookie!;

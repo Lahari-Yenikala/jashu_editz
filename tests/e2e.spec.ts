@@ -73,7 +73,7 @@ test('jashu__editz Royal Green Platform E2E: Login at /, Home, Services, Pricing
 
   // Admin Login via /admin/login redirects to /admin/dashboard
   await page.goto('/admin/login');
-  await page.getByPlaceholder('Enter admin email').fill('rasojujeshwanth@gmail.com');
+  await page.getByPlaceholder('Enter admin email').fill('rjeshu1355@gmail.com');
   await page.getByPlaceholder('Enter admin password').fill('AdminPass123');
   await page.getByRole('button', { name: 'Sign In to Admin Panel' }).click();
   await expect(page).toHaveURL(/\/admin\/dashboard/);

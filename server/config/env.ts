@@ -29,6 +29,6 @@ export const env = {
   supabaseStorageBucket: process.env.SUPABASE_STORAGE_BUCKET || 'raw-footage',
   resendApiKey: process.env.RESEND_API_KEY || '',
   emailFrom: process.env.EMAIL_FROM || 'jashu__editz <onboarding@resend.dev>',
-  adminEmail: (process.env.ADMIN_EMAIL || 'rasojujeshwanth@gmail.com').toLowerCase(),
+  adminEmail: (process.env.ADMIN_EMAIL || 'rjeshu1355@gmail.com').toLowerCase(),
   adminPassword: process.env.ADMIN_PASSWORD || '',
 };
