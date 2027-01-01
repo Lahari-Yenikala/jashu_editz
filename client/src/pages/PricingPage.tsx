@@ -26,7 +26,7 @@ export function PricingPage() {
         <div className="inline-flex items-center gap-2 rounded-full border border-[#e6c875]/30 bg-[#e6c875]/[0.07] px-4 py-1 text-xs font-semibold text-[#e6c875]">
           <Sparkles className="w-3.5 h-3.5" /> Video Editing Service Packages
         </div>
-        <h1 className="font-display text-3xl sm:text-5xl font-bold text-white">
+        <h1 className="font-display text-3xl sm:text-5xl font-bold pearl-gradient">
           Simple, Transparent Pricing
         </h1>
         <p className="text-sm sm:text-base text-zinc-400">
@@ -49,8 +49,8 @@ export function PricingPage() {
                 key={plan.id}
                 className={`rounded-3xl border p-7 sm:p-8 flex flex-col justify-between transition-all ${
                   isRecommended
-                    ? 'border-[#e6c875]/65 bg-gradient-to-b from-[#1a1430] via-[#11111e] to-[#0a0a11] shadow-2xl shadow-violet-600/20 md:-translate-y-2'
-                    : 'border-white/10 luxury-glass'
+                    ? 'border-white/40 bg-gradient-to-b from-[#231f36] via-[#14141e] to-[#0a0a10] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.28),0_25px_55px_-18px_rgba(124,58,237,0.3)] md:-translate-y-2'
+                    : 'ash-card'
                 }`}
               >
                 <div>

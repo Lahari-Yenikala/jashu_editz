@@ -81,7 +81,7 @@ export function ContactPage() {
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#e6c875] mb-2">
           Let&apos;s Create Together
         </p>
-        <h1 className="font-display text-3xl sm:text-5xl font-bold text-white">
+        <h1 className="font-display text-3xl sm:text-5xl font-bold pearl-gradient">
           Contact jashu__editz
         </h1>
         <p className="mt-3 text-sm sm:text-base text-zinc-400">
@@ -93,7 +93,7 @@ export function ContactPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Direct Studio Contact */}
         <div className="lg:col-span-5 space-y-5">
-          <div className="luxury-glass rounded-3xl border border-white/10 p-7 space-y-5">
+          <div className="ash-card rounded-3xl p-7 space-y-5">
             <h2 className="font-display text-xl font-semibold text-white">Direct Studio Line</h2>
             <p className="text-xs text-zinc-400 leading-relaxed">
               Prefer a quick conversation? Call or message us on WhatsApp to discuss your Reel,
@@ -143,7 +143,7 @@ export function ContactPage() {
         </div>
 
         {/* Contact Form */}
-        <div className="lg:col-span-7 luxury-glass rounded-3xl border border-white/10 p-7 sm:p-9">
+        <div className="lg:col-span-7 ash-card rounded-3xl p-7 sm:p-9">
           <h2 className="font-display text-xl font-semibold text-white mb-5">
             Project Enquiry Form
           </h2>

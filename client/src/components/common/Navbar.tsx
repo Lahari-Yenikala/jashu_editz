@@ -27,7 +27,7 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#06060a]/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-zinc-200/10 bg-[#08080d]/85 backdrop-blur-xl shadow-[0_1px_0_0_rgba(255,255,255,0.06)]">
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand Logo */}
         <Link to="/" className="flex items-center gap-3 group">
@@ -107,7 +107,7 @@ export function Navbar() {
           )}
           <Link
             to="/pricing"
-            className="hidden md:inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 via-purple-600 to-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-600/25 ring-1 ring-white/15 hover:brightness-110 transition-all"
+            className="hidden md:inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-b from-white via-zinc-100 to-zinc-300 px-5 py-2.5 text-sm font-semibold text-zinc-950 shadow-[0_0_24px_rgba(255,255,255,0.18)] ring-1 ring-white/60 hover:brightness-105 transition-all"
           >
             Get Started <ArrowUpRight className="w-4 h-4" />
           </Link>

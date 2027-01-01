@@ -81,26 +81,26 @@ export function LandingPage() {
     <div className="bg-[#06060a] text-zinc-100">
       {/* HERO SECTION */}
       <section className="relative overflow-hidden pt-14 pb-20 sm:pt-20 sm:pb-28">
-        {/* Ambient Studio Lighting */}
-        <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-[520px] w-[900px] rounded-full bg-[radial-gradient(ellipse_at_center,_rgba(124,58,237,0.22),_rgba(37,99,235,0.12)_45%,_transparent_72%)] blur-2xl" />
+        {/* Ambient Studio Lighting (Ash Silver + Royal Violet) */}
+        <div className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 h-[540px] w-[960px] rounded-full bg-[radial-gradient(ellipse_at_center,_rgba(228,228,231,0.11),_rgba(124,58,237,0.16)_42%,_rgba(37,99,235,0.08)_65%,_transparent_78%)] blur-2xl" />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
             {/* Hero Copy */}
             <div className="lg:col-span-7 space-y-7 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2.5 rounded-full border border-[#e6c875]/30 bg-[#e6c875]/[0.07] px-4 py-1.5 text-xs font-semibold tracking-wide text-[#e6c875]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#e6c875]" />
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-zinc-300/20 bg-zinc-200/[0.06] px-4 py-1.5 text-xs font-semibold tracking-wide text-zinc-200 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.15)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-white shadow-[0_0_8px_#fff]" />
                 jashu__editz • Create. Edit. Express.
               </div>
 
-              <h1 className="font-display text-4xl sm:text-6xl lg:text-[4rem] font-bold tracking-tight text-white leading-[1.06]">
-                Your Vision.{' '}
-                <span className="bg-gradient-to-r from-violet-400 via-purple-300 to-blue-400 bg-clip-text text-transparent">
+              <h1 className="font-display text-4xl sm:text-6xl lg:text-[4rem] font-bold tracking-tight leading-[1.06]">
+                <span className="pearl-gradient">Your Vision.</span>{' '}
+                <span className="bg-gradient-to-r from-white via-violet-200 to-blue-300 bg-clip-text text-transparent">
                   Our Creative Edge.
                 </span>
               </h1>
 
-              <p className="text-base sm:text-lg text-zinc-300/90 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+              <p className="text-base sm:text-lg text-zinc-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
                 Premium video editing that transforms ordinary footage into extraordinary content.
                 Crafted for Instagram Reels, YouTube Shorts, creators, and modern brands.
               </p>
@@ -108,13 +108,13 @@ export function LandingPage() {
               <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-1">
                 <a
                   href="#services"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-violet-600 via-purple-600 to-blue-600 px-7 py-3.5 text-sm font-semibold text-white shadow-xl shadow-violet-600/30 ring-1 ring-white/15 hover:brightness-110 transition-all"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-b from-white via-zinc-100 to-zinc-300 px-7 py-3.5 text-sm font-semibold text-zinc-950 shadow-[0_0_30px_rgba(255,255,255,0.2)] ring-1 ring-white/60 hover:brightness-105 transition-all"
                 >
                   Explore Our Services <ArrowRight className="w-4 h-4" />
                 </a>
                 <Link
                   to="/contact"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.03] px-7 py-3.5 text-sm font-semibold text-white hover:border-[#e6c875]/50 hover:bg-white/[0.06] transition-all"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-400/25 bg-zinc-300/[0.06] px-7 py-3.5 text-sm font-semibold text-zinc-100 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14)] hover:border-white/40 hover:bg-zinc-200/10 transition-all"
                 >
                   Get a Custom Quote
                 </Link>
@@ -245,7 +245,7 @@ export function LandingPage() {
               return (
                 <div
                   key={service.id}
-                  className="group luxury-glass rounded-2xl border border-white/[0.08] p-6 hover:border-violet-500/45 transition-all flex flex-col justify-between"
+                  className="group ash-card rounded-2xl p-6 transition-all flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-5">
