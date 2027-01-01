@@ -3,13 +3,21 @@ import { asc, count, desc, eq } from 'drizzle-orm';
 import { db } from '../database/index.js';
 import {
   contactEnquiries,
+  editingOrders,
   exportJobs,
+  notifications,
+  orderFiles,
   pricingPlans,
   projects,
   users,
 } from '../database/schema.js';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
-import { pricingPlanSchema, updateEnquiryStatusSchema } from '../../shared/schemas/index.js';
+import {
+  pricingPlanSchema,
+  updateEnquiryStatusSchema,
+  updateOrderStatusSchema,
+} from '../../shared/schemas/index.js';
+import { inArray } from 'drizzle-orm';
 
 const router = Router();
 router.use(requireAuth, requireAdmin);
@@ -28,12 +36,14 @@ router.get('/dashboard', async (_req, res, next) => {
       .select({ value: count() })
       .from(pricingPlans)
       .where(eq(pricingPlans.isActive, true));
+    const [{ value: totalOrders }] = await db.select({ value: count() }).from(editingOrders);
 
     res.json({
       stats: {
         totalUsers: Number(totalUsers),
         totalProjects: Number(totalProjects),
         totalExports: Number(totalExports),
+        totalOrders: Number(totalOrders),
         totalEnquiries: Number(totalEnquiries),
         newEnquiries: Number(newEnquiries),
         activePlans: Number(activePlans),
@@ -193,6 +203,103 @@ router.patch('/enquiries/:id', async (req, res, next) => {
     }
 
     res.json({ enquiry: updated });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/customers', async (_req, res, next) => {
+  try {
+    const rows = await db
+      .select({
+        id: users.id,
+        fullName: users.fullName,
+        email: users.email,
+        role: users.role,
+        emailVerified: users.emailVerified,
+        createdAt: users.createdAt,
+      })
+      .from(users)
+      .orderBy(desc(users.createdAt));
+
+    res.json({ customers: rows });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/orders', async (_req, res, next) => {
+  try {
+    const orders = await db.select().from(editingOrders).orderBy(desc(editingOrders.createdAt));
+    const orderIds = orders.map((o) => o.id);
+    const userIds = Array.from(new Set(orders.map((o) => o.userId)));
+
+    const files =
+      orderIds.length > 0
+        ? await db.select().from(orderFiles).where(inArray(orderFiles.orderId, orderIds))
+        : [];
+    const customers =
+      userIds.length > 0
+        ? await db
+            .select({ id: users.id, fullName: users.fullName, email: users.email })
+            .from(users)
+            .where(inArray(users.id, userIds))
+        : [];
+
+    const filesByOrder = new Map<string, typeof files>();
+    for (const f of files) {
+      const list = filesByOrder.get(f.orderId) || [];
+      list.push(f);
+      filesByOrder.set(f.orderId, list);
+    }
+
+    const userMap = new Map(customers.map((c) => [c.id, c]));
+
+    res.json({
+      orders: orders.map((o) => ({
+        ...o,
+        planPrice: Number(o.planPrice),
+        files: filesByOrder.get(o.id) || [],
+        customer: userMap.get(o.userId) || { fullName: 'Unknown', email: '' },
+      })),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch('/orders/:id', async (req, res, next) => {
+  try {
+    const parsed = updateOrderStatusSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.errors[0]?.message || 'Invalid order update' });
+      return;
+    }
+
+    const [updated] = await db
+      .update(editingOrders)
+      .set({
+        status: parsed.data.status,
+        ...(parsed.data.paymentStatus !== undefined
+          ? { paymentStatus: parsed.data.paymentStatus }
+          : {}),
+        updatedAt: new Date(),
+      })
+      .where(eq(editingOrders.id, String(req.params.id)))
+      .returning();
+
+    if (!updated) {
+      res.status(404).json({ error: 'Order not found' });
+      return;
+    }
+
+    await db.insert(notifications).values({
+      userId: updated.userId,
+      title: 'Order Status Updated',
+      message: `Your order "${updated.projectTitle}" is now "${updated.status}".`,
+    });
+
+    res.json({ order: { ...updated, planPrice: Number(updated.planPrice) } });
   } catch (err) {
     next(err);
   }

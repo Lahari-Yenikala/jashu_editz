@@ -117,3 +117,30 @@ export const pricingPlanSchema = z.object({
 export const updateEnquiryStatusSchema = z.object({
   status: z.enum(['new', 'in_progress', 'resolved']),
 });
+
+export const createEditingOrderSchema = z.object({
+  planId: z.string().uuid().optional().nullable(),
+  planName: z.string().trim().min(1, 'Please select a plan').max(100),
+  planPrice: z.number().min(0),
+  videoCategory: z.string().trim().min(1, 'Video category is required').max(100),
+  projectTitle: z.string().trim().min(2, 'Project title is required').max(200),
+  projectDescription: z.string().trim().max(2000).optional().nullable(),
+  editingInstructions: z
+    .string()
+    .trim()
+    .min(5, 'Please provide editing instructions (at least 5 characters)')
+    .max(4000),
+  referenceLinks: z.string().trim().max(1000).optional().nullable(),
+  additionalRequirements: z.string().trim().max(1000).optional().nullable(),
+});
+
+export const updateOrderStatusSchema = z.object({
+  status: z.enum([
+    'Order Submitted',
+    'Awaiting Confirmation',
+    'Editing in Progress',
+    'Review Required',
+    'Completed',
+  ]),
+  paymentStatus: z.enum(['Pending', 'Paid', 'Confirmed']).optional(),
+});

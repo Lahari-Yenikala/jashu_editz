@@ -10,8 +10,10 @@ import {
   MessageCircle,
   Phone,
   Play,
+  ShieldCheck,
   Sliders,
   Sparkles,
+  UploadCloud,
   Wand2,
   Youtube,
 } from 'lucide-react';
@@ -24,14 +26,14 @@ const SERVICES = [
     icon: Instagram,
     tag: 'Vertical 9:16',
     title: 'Instagram Reels Editing',
-    desc: 'Scroll-stopping vertical cuts, beat-synced transitions, kinetic captions, and rich color tones tailored for Instagram discovery.',
+    desc: 'Scroll-stopping vertical cuts, beat-synced transitions, kinetic captions, and rich color grading tailored for Instagram discovery.',
   },
   {
     id: 'YouTube Shorts Editing',
     icon: Youtube,
     tag: 'High Retention',
     title: 'YouTube Shorts Editing',
-    desc: 'Crisp opening hooks, dynamic pacing, clean audio leveling, and 1080p vertical exports built for YouTube Shorts feeds.',
+    desc: 'Crisp opening hooks, dynamic pacing, clean audio leveling, and 1080p vertical exports engineered for YouTube Shorts feeds.',
   },
   {
     id: 'Professional Video Editing',
@@ -63,10 +65,50 @@ const SERVICES = [
   },
 ];
 
-function buildWhatsAppPlanUrl(planName: string, price: number) {
-  const text = `Hello, I am interested in the ${planName} video editing plan priced at ₹${price}. Please share the details.`;
-  return `https://wa.me/91${BUSINESS_CONTACT.phone}?text=${encodeURIComponent(text)}`;
-}
+const WHY_CHOOSE_US = [
+  {
+    icon: Sliders,
+    title: 'Precision Craftsmanship',
+    desc: 'Frame-accurate cuts, balanced audio mixing, and intentional color grading on every deliverable.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Private Footage Security',
+    desc: 'Your raw clips are uploaded to private customer-isolated storage and never exposed publicly.',
+  },
+  {
+    icon: Film,
+    title: 'Platform-Ready Mastering',
+    desc: 'Exported in crisp 1080p MP4 (30 or 60 FPS) across 9:16, 16:9, 1:1, and 4:5 aspect ratios.',
+  },
+];
+
+const WORKFLOW_STEPS = [
+  {
+    step: '01',
+    icon: ShieldCheck,
+    title: 'Register & Verify',
+    desc: 'Create your jashu__editz customer account and verify your email address.',
+  },
+  {
+    step: '02',
+    icon: Sparkles,
+    title: 'Select Plan',
+    desc: 'Choose Basic (₹399), Premium (₹599), or Professional (₹699) for your project.',
+  },
+  {
+    step: '03',
+    icon: UploadCloud,
+    title: 'Upload Raw Footage',
+    desc: 'Submit your MP4, MOV, or ZIP footage privately with editing instructions.',
+  },
+  {
+    step: '04',
+    icon: Play,
+    title: 'Track & Receive',
+    desc: 'Monitor your order status live from your private customer dashboard.',
+  },
+];
 
 export function LandingPage() {
   const [plans, setPlans] = useState<PricingPlanDTO[]>([]);
@@ -78,122 +120,107 @@ export function LandingPage() {
   }, []);
 
   return (
-    <div className="bg-[#06060a] text-zinc-100">
-      {/* HERO SECTION */}
-      <section className="relative overflow-hidden pt-14 pb-20 sm:pt-20 sm:pb-28">
-        {/* Ambient Studio Lighting (Ash Silver + Royal Violet) */}
-        <div className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 h-[540px] w-[960px] rounded-full bg-[radial-gradient(ellipse_at_center,_rgba(228,228,231,0.11),_rgba(124,58,237,0.16)_42%,_rgba(37,99,235,0.08)_65%,_transparent_78%)] blur-2xl" />
-
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div className="bg-[#090909] text-white">
+      {/* GRAND HERO SECTION */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-[#022C22]/55 via-[#090909] to-[#090909] pt-14 pb-20 sm:pt-20 sm:pb-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
             {/* Hero Copy */}
             <div className="lg:col-span-7 space-y-7 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2.5 rounded-full border border-zinc-300/20 bg-zinc-200/[0.06] px-4 py-1.5 text-xs font-semibold tracking-wide text-zinc-200 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.15)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-white shadow-[0_0_8px_#fff]" />
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-[#A1A1AA]/30 bg-[#064E3B]/40 px-4 py-1.5 text-xs font-semibold tracking-wider text-[#F8FAF9]">
+                <span className="h-1.5 w-1.5 rounded-full bg-white" />
                 jashu__editz • Create. Edit. Express.
               </div>
 
               <h1 className="font-display text-4xl sm:text-6xl lg:text-[4rem] font-bold tracking-tight leading-[1.06]">
-                <span className="pearl-gradient">Your Vision.</span>{' '}
-                <span className="bg-gradient-to-r from-white via-violet-200 to-blue-300 bg-clip-text text-transparent">
-                  Our Creative Edge.
-                </span>
+                <span className="shiny-white-text">Your Vision.</span>{' '}
+                <span className="text-white">Our Creative Edge.</span>
               </h1>
 
-              <p className="text-base sm:text-lg text-zinc-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+              <p className="font-display text-lg sm:text-xl font-medium text-[#E5E7EB] max-w-2xl mx-auto lg:mx-0">
                 Premium video editing that transforms ordinary footage into extraordinary content.
-                Crafted for Instagram Reels, YouTube Shorts, creators, and modern brands.
+              </p>
+
+              <p className="text-sm sm:text-base text-[#A1A1AA] max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                Professional video editing services designed for creators, influencers, and
+                businesses who want their content to stand out.
               </p>
 
               <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-1">
                 <a
                   href="#services"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-xl bg-gradient-to-b from-white via-zinc-100 to-zinc-300 px-7 py-3.5 text-sm font-semibold text-zinc-950 shadow-[0_0_30px_rgba(255,255,255,0.2)] ring-1 ring-white/60 hover:brightness-105 transition-all"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-xl btn-royal-green px-7 py-3.5 text-sm font-semibold"
                 >
                   Explore Our Services <ArrowRight className="w-4 h-4" />
                 </a>
                 <Link
-                  to="/contact"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-400/25 bg-zinc-300/[0.06] px-7 py-3.5 text-sm font-semibold text-zinc-100 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14)] hover:border-white/40 hover:bg-zinc-200/10 transition-all"
+                  to="/"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-white px-7 py-3.5 text-sm font-semibold text-[#090909] shadow-lg hover:bg-[#F8FAF9] transition-all"
                 >
-                  Get a Custom Quote
+                  Get Started
                 </Link>
-              </div>
-
-              <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-xs text-zinc-400">
-                <span className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-[#e6c875]" /> 9:16 Reels &amp; Shorts
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-[#e6c875]" /> Cinematic Color Grading
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-[#e6c875]" /> 1080p 60 FPS Mastering
-                </span>
               </div>
             </div>
 
-            {/* Luxury Video-Editing Visual Composition */}
+            {/* Grand Cinematic Visual Composition */}
             <div className="lg:col-span-5">
               <div className="relative mx-auto max-w-md">
-                <div className="luxury-glass rounded-3xl border border-white/10 p-5 shadow-2xl shadow-black/80">
-                  {/* Top Studio Bar */}
-                  <div className="flex items-center justify-between border-b border-white/[0.07] pb-3.5 mb-4">
+                <div className="emerald-glass rounded-3xl p-5 shadow-2xl">
+                  <div className="flex items-center justify-between border-b border-[#A1A1AA]/20 pb-3.5 mb-4">
                     <div className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#e6c875]/80" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/80" />
-                      <span className="ml-2 text-[11px] font-medium text-zinc-400">
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#A1A1AA]" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-white/80" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#047857]" />
+                      <span className="ml-2 text-[11px] font-medium text-[#E5E7EB]">
                         jashu__editz • Master Sequence
                       </span>
                     </div>
-                    <span className="rounded-md bg-violet-500/15 border border-violet-400/30 px-2 py-0.5 text-[10px] font-semibold text-violet-300">
+                    <span className="rounded-md bg-[#064E3B] px-2.5 py-0.5 text-[10px] font-semibold text-white">
                       1080p • 60 FPS
                     </span>
                   </div>
 
-                  {/* Dual Reel Frames + Color Preview */}
                   <div className="grid grid-cols-12 gap-3.5 items-stretch">
-                    {/* Primary 9:16 Reel Frame */}
-                    <div className="col-span-7 relative aspect-[9/14] rounded-2xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#1d1438] via-[#0e1228] to-[#08080e] p-4 flex flex-col justify-between">
+                    {/* 9:16 Reel Preview */}
+                    <div className="col-span-7 relative aspect-[9/14] rounded-2xl overflow-hidden border border-[#A1A1AA]/25 bg-gradient-to-br from-[#064E3B] via-[#022C22] to-[#090909] p-4 flex flex-col justify-between">
                       <div className="flex items-center justify-between">
-                        <span className="rounded-full bg-black/50 px-2.5 py-0.5 text-[10px] font-semibold text-[#e6c875] border border-[#e6c875]/30">
+                        <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold text-white border border-white/25">
                           9:16 REEL
                         </span>
-                        <Play className="w-4 h-4 text-white/80 fill-current" />
+                        <Play className="w-4 h-4 text-white fill-current" />
                       </div>
                       <div className="space-y-2">
-                        <div className="h-1 w-10 rounded-full bg-[#e6c875]" />
+                        <div className="h-1 w-10 rounded-full bg-white" />
                         <p className="font-display text-sm font-bold text-white leading-snug">
                           Cinematic Pacing &amp; Visual Storytelling
                         </p>
-                        <p className="text-[11px] text-zinc-400">
+                        <p className="text-[11px] text-[#E5E7EB]/85">
                           Color Grade • Motion Text • Audio Mix
                         </p>
                       </div>
                     </div>
 
-                    {/* Right Studio Controls */}
+                    {/* Studio Specs */}
                     <div className="col-span-5 flex flex-col gap-3">
-                      <div className="flex-1 rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 flex flex-col justify-between">
-                        <Sliders className="w-4 h-4 text-violet-400" />
+                      <div className="flex-1 rounded-2xl border border-[#A1A1AA]/20 bg-[#171717] p-3.5 flex flex-col justify-between">
+                        <Sliders className="w-4 h-4 text-[#047857]" />
                         <div>
-                          <p className="text-[10px] uppercase tracking-wider text-zinc-500">
+                          <p className="text-[10px] uppercase tracking-wider text-[#A1A1AA]">
                             Color Grade
                           </p>
                           <p className="text-xs font-semibold text-white mt-0.5">
-                            Cinematic LUT
+                            Royal Emerald LUT
                           </p>
-                          <div className="mt-2 h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden">
-                            <div className="h-full w-4/5 rounded-full bg-gradient-to-r from-violet-500 to-blue-500" />
+                          <div className="mt-2 h-1.5 w-full rounded-full bg-[#090909] overflow-hidden">
+                            <div className="h-full w-4/5 rounded-full bg-[#047857]" />
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex-1 rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 flex flex-col justify-between">
-                        <Film className="w-4 h-4 text-[#e6c875]" />
+                      <div className="flex-1 rounded-2xl border border-[#A1A1AA]/20 bg-[#171717] p-3.5 flex flex-col justify-between">
+                        <Film className="w-4 h-4 text-white" />
                         <div>
-                          <p className="text-[10px] uppercase tracking-wider text-zinc-500">
+                          <p className="text-[10px] uppercase tracking-wider text-[#A1A1AA]">
                             Transitions
                           </p>
                           <p className="text-xs font-semibold text-white mt-0.5">
@@ -204,17 +231,15 @@ export function LandingPage() {
                     </div>
                   </div>
 
-                  {/* Multi-Track Timeline Visual */}
-                  <div className="mt-4 rounded-2xl border border-white/[0.07] bg-[#08080e] p-3 space-y-2">
-                    <div className="flex items-center justify-between text-[10px] text-zinc-500">
+                  {/* Timeline */}
+                  <div className="mt-4 rounded-2xl border border-[#A1A1AA]/20 bg-[#090909] p-3 space-y-2">
+                    <div className="flex items-center justify-between text-[10px] text-[#A1A1AA]">
                       <span>TIMELINE</span>
-                      <span className="font-mono text-zinc-400">00:00 — 00:30</span>
+                      <span className="font-mono text-[#E5E7EB]">00:00 — 00:30</span>
                     </div>
-                    <div className="h-3 rounded bg-violet-600/35 border border-violet-500/40 w-full relative overflow-hidden">
-                      <div className="absolute inset-y-0 left-0 w-2/3 bg-gradient-to-r from-violet-600/60 to-blue-600/60" />
-                    </div>
-                    <div className="h-2.5 rounded bg-blue-600/30 border border-blue-500/35 w-5/6" />
-                    <div className="h-2 rounded bg-[#e6c875]/30 border border-[#e6c875]/40 w-3/4" />
+                    <div className="h-3 rounded bg-[#064E3B] border border-[#047857] w-full" />
+                    <div className="h-2.5 rounded bg-[#E5E7EB]/25 border border-white/20 w-5/6" />
+                    <div className="h-2 rounded bg-[#A1A1AA]/30 border border-[#A1A1AA]/30 w-3/4" />
                   </div>
                 </div>
               </div>
@@ -223,18 +248,18 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* SERVICES SECTION */}
-      <section id="services" className="py-20 sm:py-24 border-t border-white/[0.06] bg-[#09090f]">
+      {/* GLOSSY WHITE SERVICES SECTION (Balanced Light Surface) */}
+      <section id="services" className="py-20 sm:py-24 bg-[#F8FAF9] text-[#090909] border-y border-[#E5E7EB]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-14">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#e6c875] mb-2">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#064E3B] mb-2">
               Our Craft
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-white">
-              Tailored Video Editing Services
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#090909]">
+              Premium Video Editing Services
             </h2>
-            <p className="mt-3 text-sm sm:text-base text-zinc-400">
-              Every project is edited with precision pacing, balanced sound, and platform-ready
+            <p className="mt-3 text-sm sm:text-base text-[#171717]/80">
+              Every project is crafted with precision pacing, balanced sound, and platform-ready
               exports.
             </p>
           </div>
@@ -245,27 +270,29 @@ export function LandingPage() {
               return (
                 <div
                   key={service.id}
-                  className="group ash-card rounded-2xl p-6 transition-all flex flex-col justify-between"
+                  className="group glossy-white-card rounded-2xl p-6 transition-all hover:-translate-y-1 flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-5">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600/20 to-blue-600/20 border border-violet-500/30 text-violet-300 group-hover:scale-105 transition-transform">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#064E3B] text-white shadow-md">
                         <Icon className="w-5 h-5" />
                       </div>
-                      <span className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[11px] font-medium text-zinc-400">
+                      <span className="rounded-full border border-[#E5E7EB] bg-[#F8FAF9] px-3 py-1 text-[11px] font-semibold text-[#064E3B]">
                         {service.tag}
                       </span>
                     </div>
-                    <h3 className="font-display text-lg font-semibold text-white">
+                    <h3 className="font-display text-lg font-bold text-[#090909]">
                       {service.title}
                     </h3>
-                    <p className="mt-2.5 text-sm text-zinc-400 leading-relaxed">{service.desc}</p>
+                    <p className="mt-2.5 text-sm text-[#171717]/75 leading-relaxed">
+                      {service.desc}
+                    </p>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-white/[0.06]">
+                  <div className="mt-6 pt-4 border-t border-[#E5E7EB]">
                     <Link
                       to={`/contact?service=${encodeURIComponent(service.id)}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#e6c875] hover:text-white transition-colors"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#064E3B] hover:text-[#047857] transition-colors"
                     >
                       Enquire for this Service <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
@@ -277,133 +304,184 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* FEATURED PRICING PREVIEW */}
+      {/* WHY CHOOSE US */}
+      <section className="py-20 bg-[#090909] text-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A1A1AA] mb-2">
+              Why jashu__editz
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold shiny-white-text">
+              Built for Creators Who Value Quality
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {WHY_CHOOSE_US.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="emerald-glass rounded-2xl p-7 space-y-3">
+                  <div className="h-11 w-11 rounded-xl bg-[#064E3B] text-white flex items-center justify-center">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-display text-lg font-bold text-white">{item.title}</h3>
+                  <p className="text-sm text-[#E5E7EB]/80 leading-relaxed">{item.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* PRICING SECTION (3 PAID PLANS) */}
       {plans.length > 0 && (
-        <section className="py-20 sm:py-24 border-t border-white/[0.06]">
+        <section className="py-20 sm:py-24 bg-[#F8FAF9] text-[#090909] border-y border-[#E5E7EB]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-14">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#e6c875] mb-2">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#064E3B] mb-2">
                 Transparent Packages
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-white">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#090909]">
                 Choose Your Editing Plan
               </h2>
-              <p className="mt-3 text-sm sm:text-base text-zinc-400">
-                Three clear service tiers built for creators and businesses. Order directly via
-                WhatsApp.
+              <p className="mt-3 text-sm sm:text-base text-[#171717]/75">
+                Three clear service packages. Select a plan to place your editing order in your
+                private dashboard.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
               {plans.map((plan) => {
                 const isRecommended = plan.name.toLowerCase() === 'premium';
+                const price = Math.round(plan.price);
                 return (
                   <div
                     key={plan.id}
-                    className={`rounded-3xl border p-7 flex flex-col justify-between transition-all ${
+                    className={`rounded-3xl p-7 flex flex-col justify-between transition-all ${
                       isRecommended
-                        ? 'border-[#e6c875]/60 bg-gradient-to-b from-[#17132b] via-[#10101c] to-[#0a0a11] shadow-2xl shadow-violet-600/15 relative'
-                        : 'border-white/10 luxury-glass'
+                        ? 'bg-[#022C22] text-white border-2 border-[#047857] shadow-2xl md:-translate-y-2'
+                        : 'glossy-white-card text-[#090909]'
                     }`}
                   >
                     <div>
                       <div className="flex items-center justify-between">
-                        <h3 className="font-display text-xl font-bold text-white">{plan.name}</h3>
+                        <h3 className="font-display text-xl font-bold">{plan.name}</h3>
                         {isRecommended && (
-                          <span className="rounded-full bg-[#e6c875] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-black">
+                          <span className="rounded-full bg-white px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#064E3B]">
                             Recommended
                           </span>
                         )}
                       </div>
                       <div className="mt-4 flex items-baseline gap-1.5">
-                        <span className="font-display text-4xl font-bold text-white">
-                          ₹{Math.round(plan.price)}
+                        <span className="font-display text-4xl font-bold">₹{price}</span>
+                        <span
+                          className={`text-xs ${isRecommended ? 'text-[#E5E7EB]' : 'text-[#A1A1AA]'}`}
+                        >
+                          / {plan.billingPeriod}
                         </span>
-                        <span className="text-xs text-zinc-400">/ {plan.billingPeriod}</span>
                       </div>
-                      <p className="mt-3 text-xs text-zinc-400 leading-relaxed">
+                      <p
+                        className={`mt-3 text-xs leading-relaxed ${
+                          isRecommended ? 'text-[#E5E7EB]' : 'text-[#171717]/75'
+                        }`}
+                      >
                         {plan.description}
                       </p>
-                      <ul className="mt-6 space-y-2.5 border-t border-white/[0.07] pt-5">
+                      <ul
+                        className={`mt-6 space-y-2.5 border-t pt-5 ${
+                          isRecommended ? 'border-white/15' : 'border-[#E5E7EB]'
+                        }`}
+                      >
                         {plan.features.slice(0, 4).map((f, idx) => (
-                          <li key={idx} className="flex items-start gap-2 text-xs text-zinc-300">
-                            <Check className="w-4 h-4 text-[#e6c875] shrink-0 mt-0.5" />
+                          <li key={idx} className="flex items-start gap-2 text-xs">
+                            <Check
+                              className={`w-4 h-4 shrink-0 mt-0.5 ${
+                                isRecommended ? 'text-white' : 'text-[#064E3B]'
+                              }`}
+                            />
                             <span>{f}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
 
-                    <a
-                      href={buildWhatsAppPlanUrl(plan.name, Math.round(plan.price))}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <Link
+                      to={`/dashboard?plan=${encodeURIComponent(plan.name)}`}
                       className={`mt-7 w-full inline-flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold transition-all ${
                         isRecommended
-                          ? 'bg-gradient-to-r from-violet-600 to-blue-600 text-white shadow-lg shadow-violet-600/25 hover:brightness-110'
-                          : 'border border-white/15 bg-white/[0.04] text-white hover:border-[#e6c875]/60'
+                          ? 'bg-white text-[#064E3B] hover:bg-[#F8FAF9]'
+                          : 'btn-royal-green'
                       }`}
                     >
-                      <MessageCircle className="w-4 h-4" /> Order via WhatsApp
-                    </a>
+                      Select {plan.name} Plan
+                    </Link>
                   </div>
                 );
               })}
-            </div>
-
-            <div className="mt-10 text-center">
-              <Link
-                to="/pricing"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-violet-400 hover:text-violet-300"
-              >
-                Compare full plan features <ArrowRight className="w-4 h-4" />
-              </Link>
             </div>
           </div>
         </section>
       )}
 
-      {/* CTA BAND */}
-      <section className="py-16 border-t border-white/[0.06] bg-[#09090f]">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl border border-violet-500/25 bg-gradient-to-br from-[#161128] via-[#101222] to-[#0a0a10] p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#e6c875]">
-                Start Your Project
-              </p>
-              <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-white">
-                Ready to elevate your next Reel or Short?
-              </h2>
-              <p className="mt-2 text-sm text-zinc-300">
-                Speak directly with jashu__editz on{' '}
-                <a href={BUSINESS_CONTACT.telHref} className="font-semibold text-[#e6c875] underline">
-                  {BUSINESS_CONTACT.phone}
-                </a>{' '}
-                or send your footage requirements online.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <a
-                href={BUSINESS_CONTACT.telHref}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-white hover:border-[#e6c875]/60"
-              >
-                <Phone className="w-4 h-4 text-[#e6c875]" /> Call {BUSINESS_CONTACT.phone}
-              </a>
-              <a
-                href={BUSINESS_CONTACT.whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-500"
-              >
-                <MessageCircle className="w-4 h-4" /> WhatsApp
-              </a>
-              <Link
-                to="/contact"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 px-5 py-3 text-sm font-semibold text-white hover:brightness-110"
-              >
-                Contact Form
-              </Link>
-            </div>
+      {/* CUSTOMER WORKFLOW */}
+      <section className="py-20 bg-[#090909] text-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A1A1AA] mb-2">
+              How It Works
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold shiny-white-text">
+              Simple Customer Workflow
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {WORKFLOW_STEPS.map((w) => {
+              const Icon = w.icon;
+              return (
+                <div key={w.step} className="emerald-glass rounded-2xl p-6 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-display text-2xl font-bold text-[#047857]">{w.step}</span>
+                    <Icon className="w-5 h-5 text-white" />
+                  </div>
+                  <h3 className="font-display text-base font-bold text-white">{w.title}</h3>
+                  <p className="text-xs text-[#E5E7EB]/80 leading-relaxed">{w.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* CONTACT CTA */}
+      <section className="py-16 bg-[#022C22] border-t border-[#047857]/40">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#E5E7EB]">
+              Start Your Project
+            </p>
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-white">
+              Ready to elevate your next Reel or Short?
+            </h2>
+            <p className="mt-2 text-sm text-[#E5E7EB]/85">
+              Call {BUSINESS_CONTACT.phone} or connect on WhatsApp to discuss your project.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href={BUSINESS_CONTACT.telHref}
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#064E3B] hover:bg-[#F8FAF9]"
+            >
+              <Phone className="w-4 h-4" /> Call {BUSINESS_CONTACT.phone}
+            </a>
+            <a
+              href={BUSINESS_CONTACT.whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-[#064E3B] px-5 py-3 text-sm font-semibold text-white hover:bg-[#047857]"
+            >
+              <MessageCircle className="w-4 h-4" /> WhatsApp
+            </a>
           </div>
         </div>
       </section>

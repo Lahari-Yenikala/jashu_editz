@@ -72,7 +72,7 @@ test('Full API, Auth, Ownership, FFmpeg Export, Pricing, Contact & Admin workflo
   assert.equal(health.status, 200);
   assert.equal(health.json.brand, 'jashu__editz');
 
-  // 2. Register User A
+  // 2. Register User A (unverified initially)
   const regA = await req('/api/auth/register', {
     method: 'POST',
     body: JSON.stringify({
@@ -83,8 +83,22 @@ test('Full API, Auth, Ownership, FFmpeg Export, Pricing, Contact & Admin workflo
     }),
   });
   assert.equal(regA.status, 201);
-  assert.ok(regA.cookie);
-  const cookieA = regA.cookie!;
+  assert.equal(regA.json.user.emailVerified, false);
+  assert.ok(regA.json.devVerificationToken);
+
+  // Unverified login must be blocked (403)
+  const blockedLogin = await req('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email: 'creatorA@example.com', password: 'Password123' }),
+  });
+  assert.equal(blockedLogin.status, 403);
+
+  // Verify email with token
+  const verifyRes = await req('/api/auth/verify-email', {
+    method: 'POST',
+    body: JSON.stringify({ token: regA.json.devVerificationToken }),
+  });
+  assert.equal(verifyRes.status, 200);
 
   // Duplicate email rejected
   const dup = await req('/api/auth/register', {
@@ -116,12 +130,14 @@ test('Full API, Auth, Ownership, FFmpeg Export, Pricing, Contact & Admin workflo
   });
   assert.equal(reset.status, 200);
 
-  // Login with new password
+  // Login with verified account & new password
   const loginA = await req('/api/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email: 'creatorA@example.com', password: 'NewPassword123' }),
   });
   assert.equal(loginA.status, 200);
+  assert.ok(loginA.cookie);
+  const cookieA = loginA.cookie!;
 
   // 4. Create Project
   const createProj = await req('/api/projects', {
@@ -136,7 +152,7 @@ test('Full API, Auth, Ownership, FFmpeg Export, Pricing, Contact & Admin workflo
   assert.equal(createProj.status, 201);
   const projectId = createProj.json.project.id;
 
-  // 5. Register User B and verify strict ownership isolation
+  // 5. Register & verify User B and verify strict ownership isolation
   const regB = await req('/api/auth/register', {
     method: 'POST',
     body: JSON.stringify({
@@ -146,7 +162,15 @@ test('Full API, Auth, Ownership, FFmpeg Export, Pricing, Contact & Admin workflo
       confirmPassword: 'Password123',
     }),
   });
-  const cookieB = regB.cookie!;
+  await req('/api/auth/verify-email', {
+    method: 'POST',
+    body: JSON.stringify({ token: regB.json.devVerificationToken }),
+  });
+  const loginB = await req('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email: 'creatorB@example.com', password: 'Password123' }),
+  });
+  const cookieB = loginB.cookie!;
 
   const crossGet = await req(`/api/projects/${projectId}`, { cookie: cookieB });
   assert.equal(crossGet.status, 404);
@@ -281,6 +305,39 @@ test('Full API, Auth, Ownership, FFmpeg Export, Pricing, Contact & Admin workflo
     }),
   });
   assert.equal(contact.status, 201);
+
+  // 8b. Customer Editing Order + Raw Footage Upload + Isolation
+  const orderRes = await req('/api/orders', {
+    method: 'POST',
+    cookie: cookieA,
+    body: JSON.stringify({
+      planName: 'Premium',
+      planPrice: 599,
+      videoCategory: 'Lifestyle',
+      projectTitle: 'Brand Launch Reel',
+      editingInstructions: 'Fast cuts, synced beat, crisp captions.',
+    }),
+  });
+  assert.equal(orderRes.status, 201);
+  const orderId = orderRes.json.order.id;
+
+  const orderForm = new FormData();
+  orderForm.append('files', new Blob([fs.readFileSync(sampleMp4)], { type: 'video/mp4' }), 'raw-clip.mp4');
+  const orderUpload = await req(`/api/orders/${orderId}/upload`, {
+    method: 'POST',
+    cookie: cookieA,
+    body: orderForm,
+  });
+  assert.equal(orderUpload.status, 201);
+  const uploadedFileId = orderUpload.json.files[0].id;
+
+  // Cross-user download blocked (403)
+  const crossDownload = await req(`/api/orders/files/${uploadedFileId}/download`, { cookie: cookieB });
+  assert.equal(crossDownload.status, 403);
+
+  // Owner download succeeds (200)
+  const ownerDownload = await req(`/api/orders/files/${uploadedFileId}/download`, { cookie: cookieA });
+  assert.equal(ownerDownload.status, 200);
 
   // 9. Admin Operations
   const adminHash = await bcrypt.hash('AdminPass123', 10);

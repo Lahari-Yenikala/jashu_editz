@@ -88,3 +88,55 @@ export const mediaStorage: StorageAdapter = new LocalStorageAdapter(
     ? path.join(os.tmpdir(), 'jashu-storage')
     : path.resolve(process.cwd(), './tmp/storage')
 );
+
+export function isSupabaseStorageConfigured(): boolean {
+  return Boolean(env.supabaseUrl && env.supabaseServiceRoleKey && env.supabaseStorageBucket);
+}
+
+export async function uploadPrivateFootageToSupabase(
+  storageKey: string,
+  buffer: Buffer,
+  contentType: string
+): Promise<void> {
+  if (!isSupabaseStorageConfigured()) {
+    throw new Error('Supabase Storage is not configured');
+  }
+  const url = `${env.supabaseUrl.replace(/\/$/, '')}/storage/v1/object/${env.supabaseStorageBucket}/${storageKey}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.supabaseServiceRoleKey}`,
+      apikey: env.supabaseServiceRoleKey,
+      'Content-Type': contentType || 'application/octet-stream',
+      'x-upsert': 'false',
+    },
+    body: new Uint8Array(buffer),
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Supabase Storage upload failed: ${errText}`);
+  }
+}
+
+export async function downloadPrivateFootageFromSupabase(
+  storageKey: string
+): Promise<{ buffer: Buffer; contentType: string }> {
+  if (!isSupabaseStorageConfigured()) {
+    throw new Error('Supabase Storage is not configured');
+  }
+  const url = `${env.supabaseUrl.replace(/\/$/, '')}/storage/v1/object/${env.supabaseStorageBucket}/${storageKey}`;
+  const res = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${env.supabaseServiceRoleKey}`,
+      apikey: env.supabaseServiceRoleKey,
+    },
+  });
+  if (!res.ok) {
+    throw new Error('Could not retrieve file from private storage');
+  }
+  const arr = await res.arrayBuffer();
+  return {
+    buffer: Buffer.from(arr),
+    contentType: res.headers.get('content-type') || 'application/octet-stream',
+  };
+}

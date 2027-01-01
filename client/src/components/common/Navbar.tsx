@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Film, Menu, X, Shield, LogOut, ArrowUpRight } from 'lucide-react';
+import { Film, Menu, X, Shield, LogOut, LayoutDashboard, ArrowUpRight } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 
 export function Navbar() {
@@ -14,7 +14,7 @@ export function Navbar() {
   }, [location.pathname, location.hash]);
 
   const handleServicesClick = (e: React.MouseEvent) => {
-    if (location.pathname === '/') {
+    if (location.pathname === '/home') {
       e.preventDefault();
       document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' });
       setMobileOpen(false);
@@ -27,20 +27,19 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-200/10 bg-[#08080d]/85 backdrop-blur-xl shadow-[0_1px_0_0_rgba(255,255,255,0.06)]">
+    <header className="sticky top-0 z-40 border-b border-[#A1A1AA]/20 bg-[#090909]/92 backdrop-blur-xl">
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand Logo */}
-        <Link to="/" className="flex items-center gap-3 group">
-          <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 via-purple-600 to-blue-600 shadow-lg shadow-violet-600/25 ring-1 ring-white/15 group-hover:scale-105 transition-transform">
+        <Link to="/home" className="flex items-center gap-3 group">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#047857] via-[#064E3B] to-[#022C22] shadow-lg shadow-[#064E3B]/40 ring-1 ring-white/20 group-hover:scale-105 transition-transform">
             <Film className="h-5 w-5 text-white" />
-            <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-[#e6c875] ring-2 ring-[#06060a]" />
           </div>
           <div className="flex flex-col">
             <span className="font-display text-lg font-bold tracking-tight text-white leading-none">
-              jashu<span className="text-violet-400">__</span>editz
+              jashu<span className="text-[#047857]">__</span>editz
             </span>
-            <span className="text-[10px] uppercase tracking-[0.2em] text-[#e6c875]/80 mt-1">
-              Creative Studio
+            <span className="text-[10px] uppercase tracking-[0.2em] text-[#A1A1AA] mt-1">
+              Create. Edit. Express.
             </span>
           </div>
         </Link>
@@ -48,19 +47,19 @@ export function Navbar() {
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-1" aria-label="Primary Navigation">
           <Link
-            to="/"
+            to="/home"
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-              location.pathname === '/' && location.hash !== '#services'
-                ? 'text-white bg-white/[0.06]'
-                : 'text-zinc-300 hover:text-white hover:bg-white/[0.04]'
+              location.pathname === '/home'
+                ? 'bg-[#064E3B]/35 text-white border border-[#047857]/50'
+                : 'text-[#E5E7EB] hover:text-white hover:bg-[#171717]'
             }`}
           >
             Home
           </Link>
           <Link
-            to="/#services"
+            to="/home#services"
             onClick={handleServicesClick}
-            className="px-4 py-2 rounded-lg text-sm font-medium text-zinc-300 hover:text-white hover:bg-white/[0.04] transition-colors"
+            className="px-4 py-2 rounded-lg text-sm font-medium text-[#E5E7EB] hover:text-white hover:bg-[#171717] transition-colors"
           >
             Services
           </Link>
@@ -68,8 +67,8 @@ export function Navbar() {
             to="/pricing"
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               location.pathname === '/pricing'
-                ? 'text-white bg-white/[0.06]'
-                : 'text-zinc-300 hover:text-white hover:bg-white/[0.04]'
+                ? 'bg-[#064E3B]/35 text-white border border-[#047857]/50'
+                : 'text-[#E5E7EB] hover:text-white hover:bg-[#171717]'
             }`}
           >
             Pricing
@@ -78,8 +77,8 @@ export function Navbar() {
             to="/contact"
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               location.pathname === '/contact'
-                ? 'text-white bg-white/[0.06]'
-                : 'text-zinc-300 hover:text-white hover:bg-white/[0.04]'
+                ? 'bg-[#064E3B]/35 text-white border border-[#047857]/50'
+                : 'text-[#E5E7EB] hover:text-white hover:bg-[#171717]'
             }`}
           >
             Contact
@@ -87,36 +86,45 @@ export function Navbar() {
           {user?.role === 'admin' && (
             <Link
               to="/admin"
-              className="px-3.5 py-2 rounded-lg text-sm font-medium text-blue-300 hover:bg-blue-500/10 flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-lg text-sm font-medium text-[#E5E7EB] hover:bg-[#064E3B]/40 flex items-center gap-1.5"
             >
-              <Shield className="w-4 h-4" /> Admin
+              <Shield className="w-4 h-4 text-[#047857]" /> Admin
             </Link>
           )}
         </nav>
 
-        {/* Right CTA */}
-        <div className="flex items-center gap-3">
-          {user && (
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="hidden md:inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-zinc-400 hover:text-white"
+        {/* Right-side CTA */}
+        <div className="flex items-center gap-2.5">
+          {user ? (
+            <>
+              <Link
+                to={user.role === 'admin' ? '/admin' : '/dashboard'}
+                className="hidden md:inline-flex items-center gap-1.5 rounded-xl btn-royal-green px-4 py-2.5 text-sm font-semibold"
+              >
+                <LayoutDashboard className="w-4 h-4" /> Dashboard
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-[#A1A1AA]/25 bg-[#171717] px-3.5 py-2.5 text-xs font-medium text-[#E5E7EB] hover:text-white hover:border-white/40"
+              >
+                <LogOut className="w-3.5 h-3.5" /> Logout
+              </button>
+            </>
+          ) : (
+            <Link
+              to="/"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-xl btn-royal-green px-5 py-2.5 text-sm font-semibold"
             >
-              <LogOut className="w-3.5 h-3.5" /> Logout
-            </button>
+              Customer Login <ArrowUpRight className="w-4 h-4" />
+            </Link>
           )}
-          <Link
-            to="/pricing"
-            className="hidden md:inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-b from-white via-zinc-100 to-zinc-300 px-5 py-2.5 text-sm font-semibold text-zinc-950 shadow-[0_0_24px_rgba(255,255,255,0.18)] ring-1 ring-white/60 hover:brightness-105 transition-all"
-          >
-            Get Started <ArrowUpRight className="w-4 h-4" />
-          </Link>
 
           {/* Mobile Menu Toggle */}
           <button
             type="button"
             onClick={() => setMobileOpen((o) => !o)}
-            className="md:hidden p-2 rounded-lg text-zinc-300 hover:text-white hover:bg-white/[0.06]"
+            className="md:hidden p-2 rounded-lg text-[#E5E7EB] hover:text-white hover:bg-[#171717]"
             aria-label="Toggle navigation menu"
           >
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -126,48 +134,58 @@ export function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-white/[0.06] bg-[#0a0a10] px-4 py-4 space-y-1.5">
+        <div className="md:hidden border-t border-[#A1A1AA]/20 bg-[#090909] px-4 py-4 space-y-1.5">
           <Link
-            to="/"
-            className="block rounded-xl px-3.5 py-2.5 text-sm font-medium text-zinc-200 hover:bg-white/[0.05]"
+            to="/home"
+            className="block rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#E5E7EB] hover:bg-[#171717]"
           >
             Home
           </Link>
           <Link
-            to="/#services"
+            to="/home#services"
             onClick={handleServicesClick}
-            className="block rounded-xl px-3.5 py-2.5 text-sm font-medium text-zinc-200 hover:bg-white/[0.05]"
+            className="block rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#E5E7EB] hover:bg-[#171717]"
           >
             Services
           </Link>
           <Link
             to="/pricing"
-            className="block rounded-xl px-3.5 py-2.5 text-sm font-medium text-zinc-200 hover:bg-white/[0.05]"
+            className="block rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#E5E7EB] hover:bg-[#171717]"
           >
             Pricing
           </Link>
           <Link
             to="/contact"
-            className="block rounded-xl px-3.5 py-2.5 text-sm font-medium text-zinc-200 hover:bg-white/[0.05]"
+            className="block rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#E5E7EB] hover:bg-[#171717]"
           >
             Contact
           </Link>
-          {user?.role === 'admin' && (
-            <Link
-              to="/admin"
-              className="block rounded-xl px-3.5 py-2.5 text-sm font-medium text-blue-300 hover:bg-white/[0.05]"
-            >
-              Admin Dashboard
-            </Link>
+          {user ? (
+            <>
+              <Link
+                to={user.role === 'admin' ? '/admin' : '/dashboard'}
+                className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white bg-[#064E3B]/40"
+              >
+                Dashboard
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full text-left rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#A1A1AA] hover:bg-[#171717]"
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <div className="pt-2">
+              <Link
+                to="/"
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl btn-royal-green py-2.5 text-sm font-semibold"
+              >
+                Customer Login <ArrowUpRight className="w-4 h-4" />
+              </Link>
+            </div>
           )}
-          <div className="pt-2">
-            <Link
-              to="/pricing"
-              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 py-2.5 text-sm font-semibold text-white"
-            >
-              Get Started <ArrowUpRight className="w-4 h-4" />
-            </Link>
-          </div>
         </div>
       )}
     </header>

@@ -121,7 +121,52 @@ export interface UserDTO {
   fullName: string;
   email: string;
   role: 'user' | 'admin';
+  emailVerified: boolean;
   createdAt: string;
+}
+
+export type OrderStatus =
+  | 'Order Submitted'
+  | 'Awaiting Confirmation'
+  | 'Editing in Progress'
+  | 'Review Required'
+  | 'Completed';
+
+export type PaymentStatus = 'Pending' | 'Paid' | 'Confirmed';
+
+export interface OrderFileDTO {
+  id: string;
+  orderId: string;
+  userId: string;
+  fileName: string;
+  fileType: string;
+  fileSize: number;
+  storageKey: string;
+  storageProvider: string;
+  createdAt: string;
+}
+
+export interface EditingOrderDTO {
+  id: string;
+  userId: string;
+  planId: string | null;
+  planName: string;
+  planPrice: number;
+  videoCategory: string;
+  projectTitle: string;
+  projectDescription: string | null;
+  editingInstructions: string;
+  referenceLinks: string | null;
+  additionalRequirements: string | null;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  files: OrderFileDTO[];
+  createdAt: string;
+  updatedAt: string;
+  customer?: {
+    fullName: string;
+    email: string;
+  };
 }
 
 export interface ProjectDTO {

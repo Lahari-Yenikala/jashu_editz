@@ -1,11 +1,11 @@
 {
   "name": "jashu__editz — Create. Edit. Express.",
   "short_name": "jashu__editz",
-  "description": "Online short-form video editing platform for Instagram Reels and YouTube Shorts.",
+  "description": "Luxury video editing service platform for Instagram Reels, YouTube Shorts, and businesses.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#07070b",
-  "theme_color": "#7c3aed",
+  "background_color": "#090909",
+  "theme_color": "#064E3B",
   "orientation": "any",
   "icons": [
     {

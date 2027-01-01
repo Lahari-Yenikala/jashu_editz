@@ -17,6 +17,8 @@ export const users = pgTable('users', {
   email: varchar('email', { length: 255 }).notNull().unique(),
   passwordHash: text('password_hash').notNull(),
   role: varchar('role', { length: 20 }).notNull().default('user'),
+  emailVerified: boolean('email_verified').notNull().default(false),
+  emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
 });
@@ -114,6 +116,53 @@ export const contactEnquiries = pgTable('contact_enquiries', {
   subject: varchar('subject', { length: 200 }).notNull(),
   message: text('message').notNull(),
   status: varchar('status', { length: 30 }).notNull().default('new'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
+});
+
+export const emailVerificationTokens = pgTable('email_verification_tokens', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  tokenHash: text('token_hash').notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  usedAt: timestamp('used_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
+});
+
+export const editingOrders = pgTable('editing_orders', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  planId: uuid('plan_id').references(() => pricingPlans.id, { onDelete: 'set null' }),
+  planName: varchar('plan_name', { length: 100 }).notNull(),
+  planPrice: numeric('plan_price', { precision: 12, scale: 2 }).notNull().default('0'),
+  videoCategory: varchar('video_category', { length: 100 }).notNull(),
+  projectTitle: varchar('project_title', { length: 200 }).notNull(),
+  projectDescription: text('project_description'),
+  editingInstructions: text('editing_instructions').notNull(),
+  referenceLinks: text('reference_links'),
+  additionalRequirements: text('additional_requirements'),
+  status: varchar('status', { length: 40 }).notNull().default('Order Submitted'),
+  paymentStatus: varchar('payment_status', { length: 40 }).notNull().default('Pending'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
+});
+
+export const orderFiles = pgTable('order_files', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  orderId: uuid('order_id')
+    .notNull()
+    .references(() => editingOrders.id, { onDelete: 'cascade' }),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  fileName: varchar('file_name', { length: 255 }).notNull(),
+  fileType: varchar('file_type', { length: 100 }).notNull(),
+  fileSize: bigint('file_size', { mode: 'number' }).notNull(),
+  storageKey: text('storage_key').notNull(),
+  storageProvider: varchar('storage_provider', { length: 30 }).notNull().default('local'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
 });
 

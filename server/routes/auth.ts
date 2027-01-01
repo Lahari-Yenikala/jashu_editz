@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { and, eq, gt, isNull } from 'drizzle-orm';
 import { db } from '../database/index.js';
-import { passwordResetTokens, users } from '../database/schema.js';
+import { emailVerificationTokens, passwordResetTokens, users } from '../database/schema.js';
 import {
   forgotPasswordSchema,
   loginSchema,
@@ -19,8 +19,40 @@ import {
 } from '../middleware/auth.js';
 import { authLimiter } from '../middleware/security.js';
 import { env } from '../config/env.js';
+import { sendVerificationEmail } from '../services/email/index.js';
 
 const router = Router();
+
+function getPublicBaseUrl(req: import('express').Request): string {
+  const proto = req.headers['x-forwarded-proto'] || req.protocol || 'http';
+  const host = req.headers['x-forwarded-host'] || req.get('host');
+  if (host) return `${proto}://${host}`;
+  return env.clientUrl;
+}
+
+async function createAndSendVerification(
+  req: import('express').Request,
+  user: { id: string; fullName: string; email: string }
+) {
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+  const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+  await db.insert(emailVerificationTokens).values({
+    userId: user.id,
+    tokenHash,
+    expiresAt,
+  });
+
+  const verificationUrl = `${getPublicBaseUrl(req)}/verify-email?token=${encodeURIComponent(rawToken)}`;
+  const emailResult = await sendVerificationEmail(user.email, user.fullName, verificationUrl);
+
+  return {
+    emailSent: emailResult.sent,
+    emailError: emailResult.error,
+    devVerificationToken: env.nodeEnv !== 'production' ? rawToken : undefined,
+  };
+}
 
 router.post('/register', authLimiter, async (req, res, next) => {
   try {
@@ -45,19 +77,109 @@ router.post('/register', authLimiter, async (req, res, next) => {
         email,
         passwordHash,
         role: 'user',
+        emailVerified: false,
       })
       .returning({
         id: users.id,
         fullName: users.fullName,
         email: users.email,
         role: users.role,
+        emailVerified: users.emailVerified,
         createdAt: users.createdAt,
       });
 
-    const token = signSessionToken({ userId: created.id, role: 'user' });
-    setAuthCookie(res, token);
+    const verif = await createAndSendVerification(req, created);
 
-    res.status(201).json({ user: created });
+    res.status(201).json({
+      user: created,
+      emailSent: verif.emailSent,
+      requiresEmailConfig: !verif.emailSent,
+      message: verif.emailSent
+        ? 'Account created! Please check your email inbox and click the verification link to activate your account.'
+        : 'Account created in unverified state. Email delivery is not yet configured on the server (RESEND_API_KEY missing).',
+      ...(verif.devVerificationToken ? { devVerificationToken: verif.devVerificationToken } : {}),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/verify-email', authLimiter, async (req, res, next) => {
+  try {
+    const token = String(req.body?.token || '').trim();
+    if (!token || token.length < 10) {
+      res.status(400).json({ error: 'Invalid verification token' });
+      return;
+    }
+
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+    const now = new Date();
+
+    const [record] = await db
+      .select()
+      .from(emailVerificationTokens)
+      .where(
+        and(
+          eq(emailVerificationTokens.tokenHash, tokenHash),
+          isNull(emailVerificationTokens.usedAt),
+          gt(emailVerificationTokens.expiresAt, now)
+        )
+      );
+
+    if (!record) {
+      res.status(400).json({ error: 'Verification link is invalid or has expired.' });
+      return;
+    }
+
+    await db
+      .update(users)
+      .set({ emailVerified: true, emailVerifiedAt: now, updatedAt: now })
+      .where(eq(users.id, record.userId));
+
+    await db
+      .update(emailVerificationTokens)
+      .set({ usedAt: now })
+      .where(eq(emailVerificationTokens.id, record.id));
+
+    res.json({ message: 'Email verified successfully! You can now log in to your dashboard.' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/resend-verification', authLimiter, async (req, res, next) => {
+  try {
+    const parsed = forgotPasswordSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Please enter a valid email address' });
+      return;
+    }
+
+    const email = parsed.data.email.toLowerCase();
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+
+    if (!user) {
+      res.json({
+        emailSent: false,
+        message: 'If an unverified account exists for that email, a verification email has been sent.',
+      });
+      return;
+    }
+
+    if (user.emailVerified) {
+      res.status(400).json({ error: 'This email address is already verified. Please log in.' });
+      return;
+    }
+
+    const verif = await createAndSendVerification(req, user);
+    res.json({
+      emailSent: verif.emailSent,
+      requiresEmailConfig: !verif.emailSent,
+      message: verif.emailSent
+        ? 'Verification email sent! Please check your inbox.'
+        : 'Email delivery is not configured on the server (RESEND_API_KEY missing).',
+      ...(verif.devVerificationToken ? { devVerificationToken: verif.devVerificationToken } : {}),
+    });
   } catch (err) {
     next(err);
   }
@@ -84,6 +206,14 @@ router.post('/login', authLimiter, async (req, res, next) => {
       return;
     }
 
+    if (!user.emailVerified && user.role !== 'admin') {
+      res.status(403).json({
+        error: 'Your email address is not verified yet. Please verify your email before logging in.',
+        code: 'EMAIL_NOT_VERIFIED',
+      });
+      return;
+    }
+
     const token = signSessionToken({
       userId: user.id,
       role: user.role as 'user' | 'admin',
@@ -96,6 +226,7 @@ router.post('/login', authLimiter, async (req, res, next) => {
         fullName: user.fullName,
         email: user.email,
         role: user.role,
+        emailVerified: user.emailVerified,
         createdAt: user.createdAt,
       },
     });
@@ -128,6 +259,7 @@ router.get('/me', async (req, res, next) => {
         fullName: users.fullName,
         email: users.email,
         role: users.role,
+        emailVerified: users.emailVerified,
         createdAt: users.createdAt,
       })
       .from(users)

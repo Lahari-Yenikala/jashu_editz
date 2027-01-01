@@ -19,6 +19,7 @@ export interface AuthenticatedRequest extends Request {
     fullName: string;
     email: string;
     role: 'user' | 'admin';
+    emailVerified: boolean;
   };
 }
 
@@ -115,6 +116,7 @@ export async function requireAuth(
       fullName: users.fullName,
       email: users.email,
       role: users.role,
+      emailVerified: users.emailVerified,
     })
     .from(users)
     .where(eq(users.id, payload.userId));
@@ -125,11 +127,18 @@ export async function requireAuth(
     return;
   }
 
+  if (!user.emailVerified && user.role !== 'admin') {
+    clearAuthCookie(res);
+    res.status(403).json({ error: 'Email verification required before accessing this resource.' });
+    return;
+  }
+
   req.user = {
     id: user.id,
     fullName: user.fullName,
     email: user.email,
     role: user.role as 'user' | 'admin',
+    emailVerified: user.emailVerified,
   };
   next();
 }

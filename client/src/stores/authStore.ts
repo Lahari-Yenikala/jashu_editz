@@ -13,7 +13,13 @@ interface AuthState {
     email: string,
     password: string,
     confirmPassword: string
-  ) => Promise<UserDTO>;
+  ) => Promise<{
+    user: UserDTO;
+    emailSent: boolean;
+    requiresEmailConfig?: boolean;
+    message: string;
+    devVerificationToken?: string;
+  }>;
   logout: () => Promise<void>;
   setUser: (user: UserDTO | null) => void;
 }
@@ -45,12 +51,17 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   register: async (fullName, email, password, confirmPassword) => {
-    const data = await apiRequest<{ user: UserDTO }>('/api/auth/register', {
+    const data = await apiRequest<{
+      user: UserDTO;
+      emailSent: boolean;
+      requiresEmailConfig?: boolean;
+      message: string;
+      devVerificationToken?: string;
+    }>('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify({ fullName, email, password, confirmPassword }),
     });
-    set({ user: data.user, initialized: true });
-    return data.user;
+    return data;
   },
 
   logout: async () => {

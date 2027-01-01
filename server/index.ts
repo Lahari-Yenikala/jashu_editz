@@ -18,6 +18,7 @@ import pricingRoutes from './routes/pricing.js';
 import contactRoutes from './routes/contact.js';
 import userRoutes from './routes/user.js';
 import adminRoutes from './routes/admin.js';
+import orderRoutes from './routes/orders.js';
 
 export function createApp() {
   const app = express();
@@ -54,6 +55,7 @@ export function createApp() {
   app.use('/api/contact', contactRoutes);
   app.use('/api/user', userRoutes);
   app.use('/api/admin', adminRoutes);
+  app.use('/api/orders', orderRoutes);
 
   // Serve built client in production
   const clientDist = path.resolve(process.cwd(), 'dist/client');

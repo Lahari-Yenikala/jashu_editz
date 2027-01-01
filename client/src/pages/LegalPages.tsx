@@ -4,19 +4,20 @@ import { BUSINESS_CONTACT } from '@shared/types/index';
 
 export function TermsPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 space-y-6 text-zinc-300">
-      <h1 className="font-display text-3xl font-bold text-white">Terms & Conditions</h1>
+    <div className="mx-auto max-w-3xl px-4 py-12 space-y-6 text-[#E5E7EB]">
+      <h1 className="font-display text-3xl font-bold text-white">Terms &amp; Conditions</h1>
       <p className="text-sm leading-relaxed">
-        Welcome to <strong>jashu__editz</strong>. By registering or using our online video editing
-        platform, you agree to upload only media you own or have rights to edit and publish.
+        Welcome to <strong>jashu__editz</strong>. By registering or submitting raw footage for
+        video editing services, you confirm that you own or hold rights to the uploaded media.
       </p>
       <p className="text-sm leading-relaxed">
-        Uploaded media and exported renders are isolated to your authenticated account. Plan pricing,
-        storage limits, and export quotas are governed by the active plan configured in our system.
+        All uploaded footage and editing orders are isolated to your verified customer account.
+        Package pricing (Basic ₹399, Premium ₹599, Professional ₹699) is managed through our
+        platform.
       </p>
       <p className="text-sm leading-relaxed">
-        For support or billing questions, contact us at{' '}
-        <a href={BUSINESS_CONTACT.telHref} className="text-violet-400 underline">
+        For support, call{' '}
+        <a href={BUSINESS_CONTACT.telHref} className="text-[#047857] underline font-semibold">
           {BUSINESS_CONTACT.phone}
         </a>
         .
@@ -27,19 +28,19 @@ export function TermsPage() {
 
 export function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 space-y-6 text-zinc-300">
+    <div className="mx-auto max-w-3xl px-4 py-12 space-y-6 text-[#E5E7EB]">
       <h1 className="font-display text-3xl font-bold text-white">Privacy Policy</h1>
       <p className="text-sm leading-relaxed">
-        <strong>jashu__editz</strong> respects your privacy. Account passwords are stored using
-        bcrypt hashing, and sessions are secured via HTTP-only cookies.
+        <strong>jashu__editz</strong> protects customer privacy. Passwords are hashed with bcrypt,
+        accounts require email verification, and sessions use HTTP-only cookies.
       </p>
       <p className="text-sm leading-relaxed">
-        Your projects, uploaded videos, audio tracks, and AI generation history are private to your
-        user account and are never shared with other users.
+        Your raw footage, editing instructions, and orders are stored privately and accessible only
+        to your authenticated account and authorized studio administrators.
       </p>
       <p className="text-sm leading-relaxed">
-        If you have privacy enquiries, reach out via our{' '}
-        <Link to="/contact" className="text-violet-400 underline">
+        For privacy enquiries, visit our{' '}
+        <Link to="/contact" className="text-[#047857] underline font-semibold">
           Contact page
         </Link>{' '}
         or call {BUSINESS_CONTACT.phone}.
@@ -51,16 +52,14 @@ export function PrivacyPage() {
 export function NotFoundPage() {
   return (
     <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 text-center space-y-4">
-      <div className="font-display text-6xl font-bold bg-gradient-to-r from-violet-400 to-blue-400 bg-clip-text text-transparent">
-        404
-      </div>
+      <div className="font-display text-6xl font-bold shiny-white-text">404</div>
       <h1 className="font-display text-2xl font-bold text-white">Page Not Found</h1>
-      <p className="text-sm text-zinc-400 max-w-md">
+      <p className="text-sm text-[#A1A1AA] max-w-md">
         The page you are looking for does not exist or has been moved.
       </p>
       <Link
-        to="/"
-        className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-500"
+        to="/home"
+        className="inline-flex items-center gap-2 rounded-xl btn-royal-green px-5 py-2.5 text-sm font-semibold"
       >
         <ArrowLeft className="w-4 h-4" /> Back to Home
       </Link>

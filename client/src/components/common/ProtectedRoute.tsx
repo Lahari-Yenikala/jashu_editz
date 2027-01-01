@@ -14,13 +14,17 @@ export function ProtectedRoute({ children, requireAdmin = false }: ProtectedRout
   if (!initialized) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-violet-500" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#047857]" />
       </div>
     );
   }
 
   if (!user) {
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+    return <Navigate to="/" state={{ from: location.pathname }} replace />;
+  }
+
+  if (!user.emailVerified && user.role !== 'admin') {
+    return <Navigate to="/" state={{ from: location.pathname }} replace />;
   }
 
   if (requireAdmin && user.role !== 'admin') {

@@ -4,24 +4,24 @@ import { BUSINESS_CONTACT } from '@shared/types/index';
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/[0.07] bg-[#06060a] py-14 text-zinc-400">
+    <footer className="border-t border-[#A1A1AA]/20 bg-[#090909] py-14 text-[#A1A1AA]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
           <div className="space-y-4">
-            <Link to="/" className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-blue-600 ring-1 ring-white/15">
+            <Link to="/home" className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#047857] to-[#022C22] ring-1 ring-white/20">
                 <Film className="h-4 w-4 text-white" />
               </div>
               <span className="font-display text-lg font-bold text-white">
-                jashu<span className="text-violet-400">__</span>editz
+                jashu<span className="text-[#047857]">__</span>editz
               </span>
             </Link>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#e6c875]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E5E7EB]">
               {BUSINESS_CONTACT.tagline}
             </p>
-            <p className="text-xs leading-relaxed text-zinc-500">
-              A creative video editing studio crafting high-retention Instagram Reels, YouTube
-              Shorts, and commercial visuals for creators and brands.
+            <p className="text-xs leading-relaxed text-[#A1A1AA]">
+              Luxury video editing studio crafting Instagram Reels, YouTube Shorts, and promotional
+              content for creators, influencers, and businesses.
             </p>
           </div>
 
@@ -31,12 +31,12 @@ export function Footer() {
             </h3>
             <ul className="space-y-2.5 text-sm">
               <li>
-                <Link to="/" className="hover:text-white transition-colors">
+                <Link to="/home" className="hover:text-white transition-colors">
                   Home
                 </Link>
               </li>
               <li>
-                <Link to="/#services" className="hover:text-white transition-colors">
+                <Link to="/home#services" className="hover:text-white transition-colors">
                   Services
                 </Link>
               </li>
@@ -55,9 +55,19 @@ export function Footer() {
 
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-white mb-4">
-              Legal
+              Client Portal &amp; Legal
             </h3>
             <ul className="space-y-2.5 text-sm">
+              <li>
+                <Link to="/" className="hover:text-white transition-colors">
+                  Customer Login
+                </Link>
+              </li>
+              <li>
+                <Link to="/register" className="hover:text-white transition-colors">
+                  Create Account
+                </Link>
+              </li>
               <li>
                 <Link to="/privacy" className="hover:text-white transition-colors">
                   Privacy Policy
@@ -66,11 +76,6 @@ export function Footer() {
               <li>
                 <Link to="/terms" className="hover:text-white transition-colors">
                   Terms &amp; Conditions
-                </Link>
-              </li>
-              <li>
-                <Link to="/login" className="hover:text-white transition-colors">
-                  Client / Admin Login
                 </Link>
               </li>
             </ul>
@@ -83,33 +88,33 @@ export function Footer() {
             <div className="space-y-3 text-sm">
               <a
                 href={BUSINESS_CONTACT.telHref}
-                className="flex items-center gap-2.5 text-zinc-300 hover:text-white transition-colors"
+                className="flex items-center gap-2.5 text-[#E5E7EB] hover:text-white transition-colors"
               >
-                <Phone className="w-4 h-4 text-[#e6c875]" />
+                <Phone className="w-4 h-4 text-[#047857]" />
                 {BUSINESS_CONTACT.phoneFormatted}
               </a>
               <a
                 href={BUSINESS_CONTACT.whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2.5 text-zinc-300 hover:text-emerald-400 transition-colors"
+                className="flex items-center gap-2.5 text-[#E5E7EB] hover:text-white transition-colors"
               >
-                <MessageCircle className="w-4 h-4 text-emerald-400" />
-                WhatsApp Studio
+                <MessageCircle className="w-4 h-4 text-[#047857]" />
+                WhatsApp Support
               </a>
               <Link
                 to="/contact"
-                className="inline-block pt-1 text-xs font-semibold text-violet-400 hover:text-violet-300"
+                className="inline-block pt-1 text-xs font-semibold text-[#E5E7EB] underline hover:text-white"
               >
-                Send Project Enquiry →
+                Submit Project Enquiry →
               </Link>
             </div>
           </div>
         </div>
 
-        <div className="mt-12 border-t border-white/[0.06] pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+        <div className="mt-12 border-t border-[#A1A1AA]/15 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A1A1AA]">
           <p>© {new Date().getFullYear()} jashu__editz. All rights reserved.</p>
-          <p className="text-zinc-400">Create. Edit. Express.</p>
+          <p className="text-[#E5E7EB]">Create. Edit. Express.</p>
         </div>
       </div>
     </footer>

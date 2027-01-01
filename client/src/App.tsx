@@ -10,6 +10,7 @@ import { ProtectedRoute } from '@/components/common/ProtectedRoute';
 import { LandingPage } from '@/pages/LandingPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { RegisterPage } from '@/pages/RegisterPage';
+import { VerifyEmailPage } from '@/pages/VerifyEmailPage';
 import { ForgotPasswordPage } from '@/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '@/pages/ResetPasswordPage';
 import { DashboardPage } from '@/pages/DashboardPage';
@@ -23,6 +24,8 @@ import { SettingsPage } from '@/pages/SettingsPage';
 import { TermsPage, PrivacyPage, NotFoundPage } from '@/pages/LegalPages';
 import {
   AdminDashboardPage,
+  AdminOrdersPage,
+  AdminCustomersPage,
   AdminPricingPage,
   AdminEnquiriesPage,
 } from '@/pages/AdminPages';
@@ -37,13 +40,16 @@ function AppShell() {
   }, [fetchMe]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#07070b] text-zinc-100">
+    <div className="min-h-screen flex flex-col bg-[#090909] text-white">
       <Navbar />
       <main className="flex-1">
         <Routes>
-          <Route path="/" element={<LandingPage />} />
+          {/* Root URL displays jashu__editz Customer Login Page */}
+          <Route path="/" element={<LoginPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/home" element={<LandingPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/pricing" element={<PricingPage />} />
@@ -105,6 +111,22 @@ function AppShell() {
             element={
               <ProtectedRoute requireAdmin>
                 <AdminDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/orders"
+            element={
+              <ProtectedRoute requireAdmin>
+                <AdminOrdersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/customers"
+            element={
+              <ProtectedRoute requireAdmin>
+                <AdminCustomersPage />
               </ProtectedRoute>
             }
           />
